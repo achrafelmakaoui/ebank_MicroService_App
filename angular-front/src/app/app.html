@@ -1,19 +1,25 @@
-<nav class="navbar navbar-expand-md navbar-dark bg-primary shadow-sm">
+<nav class="navbar navbar-expand-md app-navbar sticky-top">
   <div class="container">
-    <a class="navbar-brand fw-semibold" routerLink="/">
-      <i class="bi bi-bank2 me-2"></i>Ebank
+    <a class="navbar-brand d-flex align-items-center gap-2" routerLink="/">
+      <span class="brand-mark"><i class="bi bi-bank2"></i></span>
+      <span class="brand-text">Ebank</span>
     </a>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
             aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
+      <i class="bi bi-list fs-3"></i>
     </button>
 
     <div class="collapse navbar-collapse" id="mainNav">
-      <ul class="navbar-nav ms-auto">
+      <ul class="navbar-nav ms-auto gap-md-1">
         <li class="nav-item">
           <a class="nav-link" routerLink="/accounts" routerLinkActive="active" ariaCurrentWhenActive="page">
-            <i class="bi bi-person-circle me-1"></i>Account
+            <i class="bi bi-wallet2 me-2"></i>Accounts
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/bot" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <i class="bi bi-robot me-2"></i>Assistant
           </a>
         </li>
       </ul>

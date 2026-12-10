@@ -1,0 +1,44 @@
+.app-navbar {
+  background: #fff;
+  border-bottom: 1px solid #e9ecef;
+  padding: 0.75rem 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.6rem;
+  background: linear-gradient(135deg, #0d6efd, #6f42c1);
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.brand-text {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #212529;
+  letter-spacing: -0.02em;
+}
+
+.app-navbar .nav-link {
+  display: flex;
+  align-items: center;
+  color: #6c757d;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.app-navbar .nav-link:hover {
+  color: #0d6efd;
+  background: #f1f5ff;
+}
+
+.app-navbar .nav-link.active {
+  color: #0d6efd;
+  background: #e7f0ff;
+}

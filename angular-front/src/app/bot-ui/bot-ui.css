@@ -1,0 +1,28 @@
+/* markdown output lives inside <markdown>, so reach it with ::ng-deep */
+.bot-answer ::ng-deep p:last-child,
+.bot-answer ::ng-deep ul:last-child,
+.bot-answer ::ng-deep ol:last-child {
+  margin-bottom: 0;
+}
+
+.bot-answer ::ng-deep table {
+  width: 100%;
+  margin: 0.5rem 0;
+  border-collapse: collapse;
+}
+
+.bot-answer ::ng-deep th,
+.bot-answer ::ng-deep td {
+  border: 1px solid #dee2e6;
+  padding: 0.4rem 0.6rem;
+}
+
+.bot-answer ::ng-deep th {
+  background: #f8f9fa;
+}
+
+.bot-answer ::ng-deep pre {
+  background: #f8f9fa;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
