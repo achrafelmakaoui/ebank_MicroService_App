@@ -12,3 +12,14 @@
 #              uri: http://localhost:8057
 #              predicates:
 #                - Path=/accounts/**
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origins: "http://localhost:4200"
+                allowed-methods: "*"
+                allowed-headers: "*"

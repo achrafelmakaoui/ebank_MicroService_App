@@ -12,7 +12,7 @@ import java.util.Date;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class BankAccount {
     @Id
-    private String Id;
+    private String id;
     private Date createdAt;
     private double balance;
     private String type;
