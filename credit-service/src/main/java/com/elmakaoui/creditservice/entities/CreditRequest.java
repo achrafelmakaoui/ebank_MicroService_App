@@ -2,6 +2,7 @@ package com.elmakaoui.creditservice.entities;
 
 import com.elmakaoui.creditservice.enums.CreditChannel;
 import com.elmakaoui.creditservice.enums.CreditStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -36,4 +37,13 @@ public class CreditRequest {
 
     @Column(nullable = false, updatable = false)
     private Instant submittedAt;
+
+    @Column(length = 500)
+    private String decisionReason;
+
+    private Instant decidedAt;
+
+    @Version
+    @JsonIgnore
+    private Long version;
 }

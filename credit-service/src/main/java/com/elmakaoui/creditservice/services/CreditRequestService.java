@@ -1,10 +1,13 @@
 package com.elmakaoui.creditservice.services;
 
+import com.elmakaoui.creditservice.dto.CreditDecisionDTO;
 import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
 import com.elmakaoui.creditservice.entities.CreditRequest;
 import com.elmakaoui.creditservice.enums.CreditChannel;
 import com.elmakaoui.creditservice.enums.CreditStatus;
+import com.elmakaoui.creditservice.exceptions.CreditRequestAlreadyDecidedException;
 import com.elmakaoui.creditservice.exceptions.CreditRequestNotFoundException;
+import com.elmakaoui.creditservice.exceptions.InvalidDecisionException;
 import com.elmakaoui.creditservice.repository.CreditRequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +52,20 @@ public class CreditRequestService {
     public CreditRequest getByReference(String reference) {
         return creditRequestRepository.findByReference(reference)
                 .orElseThrow(() -> new CreditRequestNotFoundException(reference));
+    }
+
+    public CreditRequest decide(String reference, CreditDecisionDTO dto) {
+        if (dto.status() == CreditStatus.PENDING) {
+            throw new InvalidDecisionException("Decision must be ACCEPTED or REJECTED");
+        }
+        CreditRequest creditRequest = getByReference(reference);
+        if (creditRequest.getStatus() != CreditStatus.PENDING) {
+            throw new CreditRequestAlreadyDecidedException(reference, creditRequest.getStatus());
+        }
+        creditRequest.setStatus(dto.status());
+        creditRequest.setDecisionReason(dto.reason().trim());
+        creditRequest.setDecidedAt(Instant.now());
+        return creditRequestRepository.saveAndFlush(creditRequest);
     }
 
     private String newReference() {

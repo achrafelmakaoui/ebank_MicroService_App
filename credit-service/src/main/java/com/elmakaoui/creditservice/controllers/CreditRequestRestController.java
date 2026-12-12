@@ -1,5 +1,6 @@
 package com.elmakaoui.creditservice.controllers;
 
+import com.elmakaoui.creditservice.dto.CreditDecisionDTO;
 import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
 import com.elmakaoui.creditservice.entities.CreditRequest;
 import com.elmakaoui.creditservice.enums.CreditChannel;
@@ -38,5 +39,10 @@ public class CreditRequestRestController {
     @GetMapping("/credit-requests/{reference}")
     public CreditRequest getByReference(@PathVariable String reference) {
         return creditRequestService.getByReference(reference);
+    }
+
+    @PutMapping("/credit-requests/{reference}/decision")
+    public CreditRequest decide(@PathVariable String reference, @Valid @RequestBody CreditDecisionDTO dto) {
+        return creditRequestService.decide(reference, dto);
     }
 }
