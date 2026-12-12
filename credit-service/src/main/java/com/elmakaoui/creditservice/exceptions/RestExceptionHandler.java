@@ -7,6 +7,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -29,10 +30,16 @@ public class RestExceptionHandler {
         return Map.of("status", 404, "error", ex.getMessage());
     }
 
-    @ExceptionHandler(InvalidDecisionException.class)
+    @ExceptionHandler({InvalidDecisionException.class, InvalidPeriodException.class})
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public Map<String, Object> handleInvalidDecision(InvalidDecisionException ex) {
+    public Map<String, Object> handleBadRequest(RuntimeException ex) {
         return Map.of("status", 400, "error", ex.getMessage());
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return Map.of("status", 400, "error", "Invalid value for '" + ex.getName() + "'");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)

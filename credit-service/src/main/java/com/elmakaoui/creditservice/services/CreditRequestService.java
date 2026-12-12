@@ -1,5 +1,6 @@
 package com.elmakaoui.creditservice.services;
 
+import com.elmakaoui.creditservice.dto.CreditDashboardDTO;
 import com.elmakaoui.creditservice.dto.CreditDecisionDTO;
 import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
 import com.elmakaoui.creditservice.entities.CreditRequest;
@@ -8,12 +9,17 @@ import com.elmakaoui.creditservice.enums.CreditStatus;
 import com.elmakaoui.creditservice.exceptions.CreditRequestAlreadyDecidedException;
 import com.elmakaoui.creditservice.exceptions.CreditRequestNotFoundException;
 import com.elmakaoui.creditservice.exceptions.InvalidDecisionException;
+import com.elmakaoui.creditservice.exceptions.InvalidPeriodException;
 import com.elmakaoui.creditservice.repository.CreditRequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.UUID;
 
 @Service
@@ -66,6 +72,27 @@ public class CreditRequestService {
         creditRequest.setDecisionReason(dto.reason().trim());
         creditRequest.setDecidedAt(Instant.now());
         return creditRequestRepository.saveAndFlush(creditRequest);
+    }
+
+    @Transactional(readOnly = true)
+    public CreditDashboardDTO dashboard(LocalDate from, LocalDate to) {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new InvalidPeriodException("'from' must be before or equal to 'to'");
+        }
+        ZoneId zone = ZoneId.systemDefault();
+        Instant start = from != null ? from.atStartOfDay(zone).toInstant() : Instant.EPOCH;
+        Instant end = to != null ? to.plusDays(1).atStartOfDay(zone).toInstant() : Instant.now().plusSeconds(1);
+
+        long pending = creditRequestRepository.countByStatusAndSubmittedAtGreaterThanEqualAndSubmittedAtLessThan(CreditStatus.PENDING, start, end);
+        long accepted = creditRequestRepository.countByStatusAndSubmittedAtGreaterThanEqualAndSubmittedAtLessThan(CreditStatus.ACCEPTED, start, end);
+        long rejected = creditRequestRepository.countByStatusAndSubmittedAtGreaterThanEqualAndSubmittedAtLessThan(CreditStatus.REJECTED, start, end);
+
+        OptionalDouble average = creditRequestRepository.findDecisionTimes(start, end).stream()
+                .mapToLong(times -> Duration.between((Instant) times[0], (Instant) times[1]).toMillis())
+                .average();
+
+        return new CreditDashboardDTO(from, to, pending, accepted, rejected,
+                pending + accepted + rejected, average.isPresent() ? average.getAsDouble() / 1000 : null);
     }
 
     private String newReference() {

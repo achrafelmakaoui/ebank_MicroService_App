@@ -1,14 +1,17 @@
 package com.elmakaoui.creditservice.controllers;
 
+import com.elmakaoui.creditservice.dto.CreditDashboardDTO;
 import com.elmakaoui.creditservice.dto.CreditDecisionDTO;
 import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
 import com.elmakaoui.creditservice.entities.CreditRequest;
 import com.elmakaoui.creditservice.enums.CreditChannel;
 import com.elmakaoui.creditservice.services.CreditRequestService;
 import jakarta.validation.Valid;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -34,6 +37,14 @@ public class CreditRequestRestController {
     @GetMapping("/credit-requests/customer/{customerId}")
     public List<CreditRequest> getByCustomer(@PathVariable Long customerId) {
         return creditRequestService.getByCustomer(customerId);
+    }
+
+    // e.g. /credit-requests/dashboard?from=2026-12-01&to=2026-12-31 (both optional)
+    @GetMapping("/credit-requests/dashboard")
+    public CreditDashboardDTO dashboard(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return creditRequestService.dashboard(from, to);
     }
 
     @GetMapping("/credit-requests/{reference}")
