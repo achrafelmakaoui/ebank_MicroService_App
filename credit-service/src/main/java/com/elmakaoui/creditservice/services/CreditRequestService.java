@@ -6,11 +6,14 @@ import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
 import com.elmakaoui.creditservice.entities.CreditRequest;
 import com.elmakaoui.creditservice.enums.CreditChannel;
 import com.elmakaoui.creditservice.enums.CreditStatus;
+import com.elmakaoui.creditservice.events.CreditEvent;
+import com.elmakaoui.creditservice.events.CreditEventType;
 import com.elmakaoui.creditservice.exceptions.CreditRequestAlreadyDecidedException;
 import com.elmakaoui.creditservice.exceptions.CreditRequestNotFoundException;
 import com.elmakaoui.creditservice.exceptions.InvalidDecisionException;
 import com.elmakaoui.creditservice.exceptions.InvalidPeriodException;
 import com.elmakaoui.creditservice.repository.CreditRequestRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,9 +29,12 @@ import java.util.UUID;
 @Transactional
 public class CreditRequestService {
     private final CreditRequestRepository creditRequestRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public CreditRequestService(CreditRequestRepository creditRequestRepository) {
+    public CreditRequestService(CreditRequestRepository creditRequestRepository,
+                                ApplicationEventPublisher eventPublisher) {
         this.creditRequestRepository = creditRequestRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public CreditRequest submit(SubmitCreditRequestDTO dto, CreditChannel channel) {
@@ -41,7 +47,9 @@ public class CreditRequestService {
                 .channel(channel)
                 .submittedAt(Instant.now())
                 .build();
-        return creditRequestRepository.save(creditRequest);
+        CreditRequest saved = creditRequestRepository.save(creditRequest);
+        eventPublisher.publishEvent(CreditEvent.of(CreditEventType.CREDIT_SUBMITTED, saved));
+        return saved;
     }
 
     @Transactional(readOnly = true)
@@ -71,7 +79,12 @@ public class CreditRequestService {
         creditRequest.setStatus(dto.status());
         creditRequest.setDecisionReason(dto.reason().trim());
         creditRequest.setDecidedAt(Instant.now());
-        return creditRequestRepository.saveAndFlush(creditRequest);
+        CreditRequest saved = creditRequestRepository.saveAndFlush(creditRequest);
+        CreditEventType type = saved.getStatus() == CreditStatus.ACCEPTED
+                ? CreditEventType.CREDIT_ACCEPTED
+                : CreditEventType.CREDIT_REJECTED;
+        eventPublisher.publishEvent(CreditEvent.of(type, saved));
+        return saved;
     }
 
     @Transactional(readOnly = true)
