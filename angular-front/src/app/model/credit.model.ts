@@ -20,6 +20,11 @@ export interface SubmitCreditRequest {
   durationMonths: number;
 }
 
+export interface CreditDecision {
+  status: Exclude<CreditStatus, 'PENDING'>;
+  reason: string;
+}
+
 // same limits as SubmitCreditRequestDTO in credit-service
 export const CREDIT_LIMITS = {
   minAmount: 1000,

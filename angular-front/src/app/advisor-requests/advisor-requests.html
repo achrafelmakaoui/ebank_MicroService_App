@@ -1,0 +1,115 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h4 class="mb-0"><i class="bi bi-person-badge me-2"></i>Credit requests to review</h4>
+  <button class="btn btn-outline-secondary btn-sm" (click)="load()" title="Refresh">
+    <i class="bi bi-arrow-clockwise"></i>
+  </button>
+</div>
+
+<ul class="nav nav-pills mb-3">
+  @for (f of filters; track f.value) {
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="filter() === f.value" (click)="filter.set(f.value)">
+        {{ f.label }} <span class="badge rounded-pill text-bg-light ms-1">{{ count(f.value) }}</span>
+      </button>
+    </li>
+  }
+</ul>
+
+@if (successMessage()) {
+  <div class="alert alert-success alert-dismissible">
+    {{ successMessage() }}
+    <button type="button" class="btn-close" (click)="successMessage.set(null)"></button>
+  </div>
+}
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (requests()) {
+  @if (filtered().length === 0) {
+    <div class="card card-body text-center text-secondary">No request here.</div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Reference</th>
+            <th>Customer</th>
+            <th class="text-end">Amount (MAD)</th>
+            <th>Duration</th>
+            <th>Submitted</th>
+            <th>Channel</th>
+            <th>Status</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of filtered(); track r.reference) {
+            <tr>
+              <td class="reference">{{ r.reference }}</td>
+              <td>#{{ r.customerId }}</td>
+              <td class="text-end">{{ r.amount | number:'1.0-2' }}</td>
+              <td>{{ r.durationMonths }} months</td>
+              <td>{{ r.submittedAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td><i class="bi {{ r.channel === 'DISCORD' ? 'bi-discord' : 'bi-globe' }} me-1"></i>{{ r.channel === 'DISCORD' ? 'Discord' : 'Web' }}</td>
+              <td><app-credit-status-badge [status]="r.status" /></td>
+              <td>
+                @if (r.status === 'PENDING') {
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-success btn-sm" (click)="open(r, 'ACCEPTED')">
+                      <i class="bi bi-check-lg me-1"></i>Accept
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm" (click)="open(r, 'REJECTED')">
+                      <i class="bi bi-x-lg me-1"></i>Reject
+                    </button>
+                  </div>
+                } @else {
+                  <div>{{ r.decisionReason }}</div>
+                  <small class="text-secondary">{{ r.decidedAt | date:'dd/MM/yyyy HH:mm' }}</small>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
+
+@if (deciding(); as d) {
+  <div class="modal d-block" tabindex="-1" (click)="close()">
+    <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+      <form class="modal-content" (submit)="$event.preventDefault(); submit()">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            {{ d.status === 'ACCEPTED' ? 'Accept' : 'Reject' }} <span class="reference">{{ d.request.reference }}</span>
+          </h5>
+          <button type="button" class="btn-close" (click)="close()"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-secondary mb-3">
+            Customer #{{ d.request.customerId }} ·
+            {{ d.request.amount | number:'1.0-2' }} MAD over {{ d.request.durationMonths }} months
+          </p>
+          <label class="form-label" for="reason">Reason (sent to the customer)</label>
+          <textarea id="reason" class="form-control" rows="3" maxlength="500" [formControl]="reason"
+                    [class.is-invalid]="reason.invalid && reason.touched"></textarea>
+          <div class="invalid-feedback">A reason is required.</div>
+          @if (decisionError()) {
+            <div class="alert alert-danger mt-3 mb-0">{{ decisionError() }}</div>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="close()" [disabled]="sending()">Cancel</button>
+          <button type="submit" class="btn {{ d.status === 'ACCEPTED' ? 'btn-success' : 'btn-danger' }}" [disabled]="sending()">
+            @if (sending()) {
+              <span class="spinner-border spinner-border-sm me-1"></span>
+            }
+            Confirm {{ d.status === 'ACCEPTED' ? 'acceptance' : 'rejection' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="modal-backdrop show"></div>
+}
