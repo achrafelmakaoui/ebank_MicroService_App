@@ -1,0 +1,24 @@
+package com.elmakaoui.creditservice.controllers;
+
+import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
+import com.elmakaoui.creditservice.entities.CreditRequest;
+import com.elmakaoui.creditservice.enums.CreditChannel;
+import com.elmakaoui.creditservice.services.CreditRequestService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+public class CreditRequestRestController {
+    private final CreditRequestService creditRequestService;
+
+    public CreditRequestRestController(CreditRequestService creditRequestService) {
+        this.creditRequestService = creditRequestService;
+    }
+
+    @PostMapping("/credit-requests")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CreditRequest submit(@Valid @RequestBody SubmitCreditRequestDTO dto) {
+        return creditRequestService.submit(dto, CreditChannel.ANGULAR);
+    }
+}
