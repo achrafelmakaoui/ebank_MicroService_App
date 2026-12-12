@@ -4,11 +4,13 @@ import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
 import com.elmakaoui.creditservice.entities.CreditRequest;
 import com.elmakaoui.creditservice.enums.CreditChannel;
 import com.elmakaoui.creditservice.enums.CreditStatus;
+import com.elmakaoui.creditservice.exceptions.CreditRequestNotFoundException;
 import com.elmakaoui.creditservice.repository.CreditRequestRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -31,6 +33,22 @@ public class CreditRequestService {
                 .submittedAt(Instant.now())
                 .build();
         return creditRequestRepository.save(creditRequest);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CreditRequest> getAll() {
+        return creditRequestRepository.findAllByOrderBySubmittedAtDesc();
+    }
+
+    @Transactional(readOnly = true)
+    public List<CreditRequest> getByCustomer(Long customerId) {
+        return creditRequestRepository.findByCustomerIdOrderBySubmittedAtDesc(customerId);
+    }
+
+    @Transactional(readOnly = true)
+    public CreditRequest getByReference(String reference) {
+        return creditRequestRepository.findByReference(reference)
+                .orElseThrow(() -> new CreditRequestNotFoundException(reference));
     }
 
     private String newReference() {

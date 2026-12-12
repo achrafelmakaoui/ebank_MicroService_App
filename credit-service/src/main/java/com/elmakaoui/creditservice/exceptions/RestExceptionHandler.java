@@ -20,4 +20,10 @@ public class RestExceptionHandler {
                 .forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
         return Map.of("status", 400, "errors", errors);
     }
+
+    @ExceptionHandler(CreditRequestNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, Object> handleNotFound(CreditRequestNotFoundException ex) {
+        return Map.of("status", 404, "error", ex.getMessage());
+    }
 }

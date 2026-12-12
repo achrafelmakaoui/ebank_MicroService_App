@@ -8,6 +8,8 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 public class CreditRequestRestController {
     private final CreditRequestService creditRequestService;
@@ -20,5 +22,21 @@ public class CreditRequestRestController {
     @ResponseStatus(HttpStatus.CREATED)
     public CreditRequest submit(@Valid @RequestBody SubmitCreditRequestDTO dto) {
         return creditRequestService.submit(dto, CreditChannel.ANGULAR);
+    }
+
+    @GetMapping("/credit-requests")
+    public List<CreditRequest> getAll() {
+        return creditRequestService.getAll();
+    }
+
+    // TODO Phase 4: take the customer from the Keycloak token instead of the URL
+    @GetMapping("/credit-requests/customer/{customerId}")
+    public List<CreditRequest> getByCustomer(@PathVariable Long customerId) {
+        return creditRequestService.getByCustomer(customerId);
+    }
+
+    @GetMapping("/credit-requests/{reference}")
+    public CreditRequest getByReference(@PathVariable String reference) {
+        return creditRequestService.getByReference(reference);
     }
 }
