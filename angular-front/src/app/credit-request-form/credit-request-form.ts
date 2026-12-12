@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { CreditService } from '../services/credit';
 import { CREDIT_LIMITS, CreditRequest } from '../model/credit.model';
 import { CURRENT_CUSTOMER_ID } from '../config';
@@ -10,7 +11,7 @@ type Step = 'form' | 'confirm' | 'done';
 
 @Component({
   selector: 'app-credit-request-form',
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule, DecimalPipe, RouterLink],
   templateUrl: './credit-request-form.html',
   styleUrl: './credit-request-form.css',
 })

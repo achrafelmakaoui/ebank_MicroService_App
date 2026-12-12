@@ -1,0 +1,59 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h4 class="mb-0"><i class="bi bi-list-check me-2"></i>My credit requests</h4>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary btn-sm" (click)="load()" title="Refresh">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+    <a class="btn btn-primary btn-sm" routerLink="/credit/new">
+      <i class="bi bi-plus-lg me-1"></i>New request
+    </a>
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (requests(); as list) {
+  @if (list.length === 0) {
+    <div class="card card-body text-center text-secondary">
+      You have no credit request yet.
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Reference</th>
+            <th class="text-end">Amount (MAD)</th>
+            <th>Duration</th>
+            <th>Submitted</th>
+            <th>Channel</th>
+            <th>Status</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of list; track r.reference) {
+            <tr>
+              <td class="reference">{{ r.reference }}</td>
+              <td class="text-end">{{ r.amount | number:'1.0-2' }}</td>
+              <td>{{ r.durationMonths }} months</td>
+              <td>{{ r.submittedAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td><i class="bi {{ r.channel === 'DISCORD' ? 'bi-discord' : 'bi-globe' }} me-1"></i>{{ r.channel === 'DISCORD' ? 'Discord' : 'Web' }}</td>
+              <td><app-credit-status-badge [status]="r.status" /></td>
+              <td>
+                @if (r.decidedAt) {
+                  <div>{{ r.decisionReason }}</div>
+                  <small class="text-secondary">{{ r.decidedAt | date:'dd/MM/yyyy HH:mm' }}</small>
+                } @else {
+                  <span class="text-secondary">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

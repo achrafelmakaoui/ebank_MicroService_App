@@ -63,7 +63,10 @@
           <p class="mb-1">Your reference:</p>
           <p class="reference">{{ created()?.reference }}</p>
           <p class="text-secondary">Status: pending. An advisor will review it.</p>
-          <button class="btn btn-outline-primary" (click)="newRequest()">New request</button>
+          <div class="d-flex gap-2 justify-content-center">
+            <a class="btn btn-primary" routerLink="/credit/mine">See my requests</a>
+            <button class="btn btn-outline-primary" (click)="newRequest()">New request</button>
+          </div>
         </div>
       }
     }
