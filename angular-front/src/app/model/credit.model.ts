@@ -25,6 +25,16 @@ export interface CreditDecision {
   reason: string;
 }
 
+export interface CreditDashboard {
+  from: string | null;
+  to: string | null;
+  pending: number;
+  accepted: number;
+  rejected: number;
+  total: number;
+  averageDecisionSeconds: number | null;
+}
+
 // same limits as SubmitCreditRequestDTO in credit-service
 export const CREDIT_LIMITS = {
   minAmount: 1000,

@@ -1,0 +1,29 @@
+.stat-label {
+  font-size: 0.85rem;
+  color: var(--bs-secondary-color);
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.status-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.segment {
+  border-radius: 4px;
+  min-width: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+}

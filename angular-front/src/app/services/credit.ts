@@ -1,8 +1,8 @@
 import { Service, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { GATEWAY_URL } from '../config';
-import { CreditDecision, CreditRequest, SubmitCreditRequest } from '../model/credit.model';
+import { CreditDashboard, CreditDecision, CreditRequest, SubmitCreditRequest } from '../model/credit.model';
 
 const CREDIT_URL = `${GATEWAY_URL}/CREDIT-SERVICE/credit-requests`;
 
@@ -25,5 +25,13 @@ export class CreditService {
 
   decide(reference: string, decision: CreditDecision): Observable<CreditRequest> {
     return this.http.put<CreditRequest>(`${CREDIT_URL}/${reference}/decision`, decision);
+  }
+
+  // dates are 'yyyy-MM-dd', null means no limit on that side
+  getDashboard(from: string | null, to: string | null): Observable<CreditDashboard> {
+    let params = new HttpParams();
+    if (from) params = params.set('from', from);
+    if (to) params = params.set('to', to);
+    return this.http.get<CreditDashboard>(`${CREDIT_URL}/dashboard`, { params });
   }
 }

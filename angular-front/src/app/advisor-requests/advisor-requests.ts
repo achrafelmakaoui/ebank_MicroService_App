@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { CreditService } from '../services/credit';
 import { CreditDecision, CreditRequest, CreditStatus } from '../model/credit.model';
 import { CreditStatusBadge } from '../shared/credit-status-badge';
@@ -10,7 +11,7 @@ type Filter = CreditStatus | 'ALL';
 
 @Component({
   selector: 'app-advisor-requests',
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, CreditStatusBadge],
+  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink, CreditStatusBadge],
   templateUrl: './advisor-requests.html',
   styleUrl: './advisor-requests.css',
 })

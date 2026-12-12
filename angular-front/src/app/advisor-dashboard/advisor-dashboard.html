@@ -1,0 +1,111 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h4 class="mb-0"><i class="bi bi-speedometer2 me-2"></i>Credit dashboard</h4>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary btn-sm" (click)="load()" title="Refresh">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+    <a class="btn btn-primary btn-sm" routerLink="/advisor/requests">
+      <i class="bi bi-list-check me-1"></i>Review requests
+    </a>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap align-items-end gap-2 mb-4">
+  <div class="btn-group btn-group-sm" role="group" aria-label="Period">
+    @for (p of presets; track p.value) {
+      <button type="button" class="btn" [class.btn-primary]="preset() === p.value"
+              [class.btn-outline-primary]="preset() !== p.value" (click)="selectPreset(p.value)">
+        {{ p.label }}
+      </button>
+    }
+  </div>
+  @if (preset() === 'custom') {
+    <form class="d-flex flex-wrap align-items-end gap-2" (ngSubmit)="applyCustom()">
+      <div>
+        <label class="form-label small mb-0" for="from">From</label>
+        <input id="from" type="date" class="form-control form-control-sm" name="from"
+               [ngModel]="from()" (ngModelChange)="from.set($event || null)">
+      </div>
+      <div>
+        <label class="form-label small mb-0" for="to">To</label>
+        <input id="to" type="date" class="form-control form-control-sm" name="to"
+               [ngModel]="to()" (ngModelChange)="to.set($event || null)">
+      </div>
+      <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+    </form>
+  }
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (dashboard(); as d) {
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg">
+      <div class="card stat h-100"><div class="card-body">
+        <div class="stat-label">Total requests</div>
+        <div class="stat-value">{{ d.total }}</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="card stat h-100"><div class="card-body">
+        <div class="stat-label"><i class="bi bi-hourglass-split text-warning me-1"></i>Pending</div>
+        <div class="stat-value">{{ d.pending }}</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="card stat h-100"><div class="card-body">
+        <div class="stat-label"><i class="bi bi-check-circle text-success me-1"></i>Accepted</div>
+        <div class="stat-value">{{ d.accepted }}</div>
+      </div></div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="card stat h-100"><div class="card-body">
+        <div class="stat-label"><i class="bi bi-x-circle text-danger me-1"></i>Rejected</div>
+        <div class="stat-value">{{ d.rejected }}</div>
+      </div></div>
+    </div>
+    <div class="col-12 col-lg">
+      <div class="card stat h-100"><div class="card-body">
+        <div class="stat-label"><i class="bi bi-stopwatch me-1"></i>Avg. decision time</div>
+        <div class="stat-value">{{ formatDuration(d.averageDecisionSeconds) }}</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <h6 class="mb-0">Requests by status</h6>
+        <small class="text-secondary">
+          Acceptance rate:
+          @if (acceptanceRate() !== null) {
+            <strong class="text-body">{{ acceptanceRate()! * 100 | number:'1.0-1' }} %</strong>
+            of {{ decided() }} decided
+          } @else {
+            —
+          }
+        </small>
+      </div>
+
+      @if (d.total === 0) {
+        <p class="text-secondary mb-0">No request submitted in this period.</p>
+      } @else {
+        <div class="status-bar" role="img"
+             [attr.aria-label]="'Pending ' + d.pending + ', accepted ' + d.accepted + ', rejected ' + d.rejected">
+          @for (s of segments(); track s.label) {
+            <div class="segment {{ s.css }}" [style.width.%]="s.percent"
+                 [title]="s.label + ': ' + s.count + ' (' + (s.percent | number:'1.0-1') + ' %)'"></div>
+          }
+        </div>
+        <div class="d-flex flex-wrap gap-3 mt-2 small">
+          @for (s of segments(); track s.label) {
+            <span><span class="swatch {{ s.css }}"></span>{{ s.label }} {{ s.count }} ({{ s.percent | number:'1.0-1' }} %)</span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  <p class="text-secondary small mt-2">Requests counted by submission date. Decision time = from submission to the advisor's decision.</p>
+}
