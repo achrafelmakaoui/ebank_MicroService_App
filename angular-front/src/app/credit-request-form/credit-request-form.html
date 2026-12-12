@@ -1,0 +1,71 @@
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <h4 class="mb-3"><i class="bi bi-cash-coin me-2"></i>Credit request</h4>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger">{{ errorMessage() }}</div>
+    }
+
+    @switch (step()) {
+      @case ('form') {
+        <form class="card card-body" [formGroup]="form" (ngSubmit)="review()" novalidate>
+          <div class="mb-3">
+            <label for="amount" class="form-label">Amount (MAD)</label>
+            <input id="amount" type="number" class="form-control" formControlName="amount"
+                   [class.is-invalid]="invalid('amount')" placeholder="e.g. 50000">
+            <div class="invalid-feedback">
+              Enter an amount between {{ limits.minAmount | number }} and {{ limits.maxAmount | number }}.
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="duration" class="form-label">Duration (months)</label>
+            <input id="duration" type="number" class="form-control" formControlName="durationMonths"
+                   [class.is-invalid]="invalid('durationMonths')" placeholder="e.g. 60">
+            <div class="invalid-feedback">
+              Enter a duration between {{ limits.minMonths }} and {{ limits.maxMonths }} months.
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            Continue <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </form>
+      }
+
+      @case ('confirm') {
+        <div class="card card-body">
+          <p class="mb-2">Please check your request before sending it:</p>
+          <table class="table mb-3">
+            <tbody>
+              <tr><th>Amount</th><td>{{ form.value.amount | number }} MAD</td></tr>
+              <tr><th>Duration</th><td>{{ form.value.durationMonths }} months</td></tr>
+            </tbody>
+          </table>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary" (click)="edit()" [disabled]="submitting()">
+              <i class="bi bi-pencil me-1"></i>Edit
+            </button>
+            <button class="btn btn-success" (click)="confirm()" [disabled]="submitting()">
+              @if (submitting()) {
+                <span class="spinner-border spinner-border-sm me-1"></span>
+              } @else {
+                <i class="bi bi-check2 me-1"></i>
+              }
+              Confirm request
+            </button>
+          </div>
+        </div>
+      }
+
+      @case ('done') {
+        <div class="card card-body text-center">
+          <i class="bi bi-check-circle-fill text-success display-5"></i>
+          <h5 class="mt-2">Request submitted</h5>
+          <p class="mb-1">Your reference:</p>
+          <p class="reference">{{ created()?.reference }}</p>
+          <p class="text-secondary">Status: pending. An advisor will review it.</p>
+          <button class="btn btn-outline-primary" (click)="newRequest()">New request</button>
+        </div>
+      }
+    }
+  </div>
+</div>
