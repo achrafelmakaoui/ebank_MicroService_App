@@ -21,6 +21,8 @@ Angular (4200) ──► Gateway (9999) ──► customer-service (8056)
 | `customer-service` | 8056 | Customers (H2 database) + MCP tools |
 | `ebank-service` | 8057 | Bank accounts (H2 database) + MCP tools. Calls customer-service with OpenFeign and a Resilience4j circuit breaker |
 | `ebank-bot` | 8058 | AI agent (Spring AI + Gemini) with chat memory. Uses the MCP tools of the two services. Also available as a Discord bot |
+| `credit-service` | 8059 | Credit requests (H2 database): submit, advisor decision, dashboard. Publishes credit events to Kafka |
+| `notification-service` | 8060 | Consumes credit decision events from Kafka and stores the customer notifications (H2). Ignores duplicate events (by `eventId`) |
 | `angular-front` | 4200 | Web UI: accounts list and AI assistant chat |
 
 ## Tech stack
@@ -79,6 +81,8 @@ cd discovery-service; ./mvnw spring-boot:run
 cd customer-service;  ./mvnw spring-boot:run
 cd ebank-service;     ./mvnw spring-boot:run
 cd gateway-service;   ./mvnw spring-boot:run
+cd credit-service;    ./mvnw spring-boot:run
+cd notification-service; ./mvnw spring-boot:run
 cd ebank-bot;         ./mvnw spring-boot:run
 ```
 
