@@ -45,6 +45,7 @@ Angular (4200) ──► Gateway (9999) ──► customer-service (8056)
 
 - Java 21
 - Node.js and npm (for the Angular app)
+- Docker Desktop (for Kafka)
 - A Gemini API key, and a Discord bot token if you use the Discord bot
 
 Maven is not needed: each service has its own Maven wrapper (`mvnw`).
@@ -58,7 +59,20 @@ Maven is not needed: each service has its own Maven wrapper (`mvnw`).
 
 Open a new terminal afterwards, or set them in your IDE run configuration.
 
-### 2. Start the services, in this order
+### 2. Start Kafka (Docker)
+
+```powershell
+docker compose up -d
+```
+
+| Container | Address | Role |
+|---|---|---|
+| `ebank-kafka` | `localhost:9092` | Kafka broker (KRaft mode, no ZooKeeper) |
+| `ebank-kafka-ui` | http://localhost:8090 | Web UI to browse topics and messages |
+
+Stop everything with `docker compose down`.
+
+### 3. Start the services, in this order
 
 ```powershell
 cd discovery-service; ./mvnw spring-boot:run
@@ -70,7 +84,7 @@ cd ebank-bot;         ./mvnw spring-boot:run
 
 Run each one in its own terminal. Start Eureka first, and start `ebank-bot` last: it connects to the MCP servers of the other two services when it starts.
 
-### 3. Start the Angular app
+### 4. Start the Angular app
 
 ```powershell
 cd angular-front
