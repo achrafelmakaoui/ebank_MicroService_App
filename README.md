@@ -47,7 +47,7 @@ Angular (4200) ──► Gateway (9999) ──► customer-service (8056)
 
 - Java 21
 - Node.js and npm (for the Angular app)
-- Docker Desktop (for Kafka)
+- Docker Desktop (for Kafka and Keycloak)
 - A Gemini API key, and a Discord bot token if you use the Discord bot
 
 Maven is not needed: each service has its own Maven wrapper (`mvnw`).
@@ -61,7 +61,7 @@ Maven is not needed: each service has its own Maven wrapper (`mvnw`).
 
 Open a new terminal afterwards, or set them in your IDE run configuration.
 
-### 2. Start Kafka (Docker)
+### 2. Start Kafka and Keycloak (Docker)
 
 ```powershell
 docker compose up -d
@@ -71,8 +71,23 @@ docker compose up -d
 |---|---|---|
 | `ebank-kafka` | `localhost:9092` | Kafka broker (KRaft mode, no ZooKeeper) |
 | `ebank-kafka-ui` | http://localhost:8090 | Web UI to browse topics and messages |
+| `ebank-keycloak` | http://localhost:8080 | Identity provider (OpenID Connect). Admin console: `admin` / `admin` |
 
-Stop everything with `docker compose down`.
+Keycloak imports the `ebank` realm from [keycloak/ebank-realm.json](keycloak/ebank-realm.json) on its first start:
+
+- Roles: `CLIENT` (bank customer) and `CONSEILLER` (bank advisor)
+- Client `ebank-angular`: public client, authorization code flow with PKCE, redirects only to `http://localhost:4200`
+- Tokens carry the realm roles (`realm_access.roles`) and, for customers, a `customerId` claim linking the user to customer-service
+
+Demo users (password = username, for local demos only):
+
+| User | Role | Customer |
+|---|---|---|
+| `achraf` | CLIENT | 1 (Achraf) |
+| `ayoub` | CLIENT | 2 (Ayoub) |
+| `conseiller` | CONSEILLER | none |
+
+Stop everything with `docker compose down`. After changing the realm file, recreate Keycloak so it imports it again: `docker compose rm -sf keycloak` then `docker compose up -d keycloak`.
 
 ### 3. Start the services, in this order
 
