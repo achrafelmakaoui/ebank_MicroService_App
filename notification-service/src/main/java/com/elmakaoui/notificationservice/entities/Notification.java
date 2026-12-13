@@ -1,6 +1,7 @@
 package com.elmakaoui.notificationservice.entities;
 
 import com.elmakaoui.notificationservice.enums.NotificationType;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +23,7 @@ public class Notification {
     private Long id;
 
     @Column(nullable = false, unique = true, updatable = false)
+    @JsonIgnore
     private String eventId;
 
     @Column(nullable = false, updatable = false)

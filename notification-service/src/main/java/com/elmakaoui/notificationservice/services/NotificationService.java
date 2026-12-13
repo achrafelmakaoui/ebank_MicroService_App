@@ -3,6 +3,7 @@ package com.elmakaoui.notificationservice.services;
 import com.elmakaoui.notificationservice.entities.Notification;
 import com.elmakaoui.notificationservice.enums.NotificationType;
 import com.elmakaoui.notificationservice.events.CreditEvent;
+import com.elmakaoui.notificationservice.exceptions.NotificationNotFoundException;
 import com.elmakaoui.notificationservice.repository.NotificationRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.NumberFormat;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -44,6 +46,27 @@ public class NotificationService {
                 .createdAt(Instant.now())
                 .build();
         return Optional.of(notificationRepository.saveAndFlush(notification));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Notification> getByCustomer(Long customerId) {
+        return notificationRepository.findByCustomerIdOrderByCreatedAtDescIdDesc(customerId);
+    }
+
+    @Transactional(readOnly = true)
+    public long countUnread(Long customerId) {
+        return notificationRepository.countByCustomerIdAndReadFalse(customerId);
+    }
+
+    public Notification markAsRead(Long id) {
+        Notification notification = notificationRepository.findById(id)
+                .orElseThrow(() -> new NotificationNotFoundException(id));
+        notification.setRead(true);
+        return notification;
+    }
+
+    public int markAllAsRead(Long customerId) {
+        return notificationRepository.markAllAsRead(customerId);
     }
 
     private NotificationType toNotificationType(String eventType) {

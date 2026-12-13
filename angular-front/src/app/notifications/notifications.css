@@ -1,0 +1,4 @@
+.list-group-item.unread {
+  background: #f5f9ff;
+  border-left: 3px solid var(--bs-primary);
+}
