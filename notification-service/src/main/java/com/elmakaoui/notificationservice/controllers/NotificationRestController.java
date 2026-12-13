@@ -2,6 +2,9 @@ package com.elmakaoui.notificationservice.controllers;
 
 import com.elmakaoui.notificationservice.entities.Notification;
 import com.elmakaoui.notificationservice.services.NotificationService;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,24 +19,30 @@ public class NotificationRestController {
         this.notificationService = notificationService;
     }
 
-    // TODO Phase 4: becomes /notifications/me with the customer taken from the token
-    @GetMapping("/customer/{customerId}")
-    public List<Notification> getByCustomer(@PathVariable Long customerId) {
-        return notificationService.getByCustomer(customerId);
+    @GetMapping("/me")
+    public List<Notification> getMine(@AuthenticationPrincipal Jwt jwt) {
+        return notificationService.getByCustomer(customerId(jwt));
     }
 
-    @GetMapping("/customer/{customerId}/unread-count")
-    public Map<String, Long> countUnread(@PathVariable Long customerId) {
-        return Map.of("count", notificationService.countUnread(customerId));
+    @GetMapping("/me/unread-count")
+    public Map<String, Long> countUnread(@AuthenticationPrincipal Jwt jwt) {
+        return Map.of("count", notificationService.countUnread(customerId(jwt)));
     }
 
     @PatchMapping("/{id}/read")
-    public Notification markAsRead(@PathVariable Long id) {
-        return notificationService.markAsRead(id);
+    public Notification markAsRead(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+        return notificationService.markAsRead(id, customerId(jwt));
     }
 
-    @PatchMapping("/customer/{customerId}/read-all")
-    public Map<String, Integer> markAllAsRead(@PathVariable Long customerId) {
-        return Map.of("updated", notificationService.markAllAsRead(customerId));
+    @PatchMapping("/me/read-all")
+    public Map<String, Integer> markAllAsRead(@AuthenticationPrincipal Jwt jwt) {
+        return Map.of("updated", notificationService.markAllAsRead(customerId(jwt)));
+    }
+
+    private Long customerId(Jwt jwt) {
+        if (jwt.getClaim("customerId") instanceof Number customerId) {
+            return customerId.longValue();
+        }
+        throw new AccessDeniedException("This user is not linked to a bank customer");
     }
 }

@@ -7,11 +7,14 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
     boolean existsByEventId(String eventId);
 
     List<Notification> findByCustomerIdOrderByCreatedAtDescIdDesc(Long customerId);
+
+    Optional<Notification> findByIdAndCustomerId(Long id, Long customerId);
 
     long countByCustomerIdAndReadFalse(Long customerId);
 

@@ -58,8 +58,8 @@ public class NotificationService {
         return notificationRepository.countByCustomerIdAndReadFalse(customerId);
     }
 
-    public Notification markAsRead(Long id) {
-        Notification notification = notificationRepository.findById(id)
+    public Notification markAsRead(Long id, Long customerId) {
+        Notification notification = notificationRepository.findByIdAndCustomerId(id, customerId)
                 .orElseThrow(() -> new NotificationNotFoundException(id));
         notification.setRead(true);
         return notification;
