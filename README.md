@@ -115,6 +115,8 @@ Open http://localhost:4200.
 
 > The gateway can return 404 for about 30 seconds after startup, until it picks up the services from Eureka.
 
+Keycloak must be running: the app sends you to its login page first. Customers (`CLIENT`) get the credit and notification pages, advisors (`CONSEILLER`) get the advisor pages.
+
 ## Main endpoints (through the gateway)
 
 | Method | URL | Description |
