@@ -15,7 +15,6 @@ export interface CreditRequest {
 }
 
 export interface SubmitCreditRequest {
-  customerId: number;
   amount: number;
   durationMonths: number;
 }

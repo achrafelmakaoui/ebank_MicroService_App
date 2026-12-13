@@ -37,10 +37,10 @@ public class CreditRequestService {
         this.eventPublisher = eventPublisher;
     }
 
-    public CreditRequest submit(SubmitCreditRequestDTO dto, CreditChannel channel) {
+    public CreditRequest submit(Long customerId, SubmitCreditRequestDTO dto, CreditChannel channel) {
         CreditRequest creditRequest = CreditRequest.builder()
                 .reference(newReference())
-                .customerId(dto.customerId())
+                .customerId(customerId)
                 .amount(dto.amount())
                 .durationMonths(dto.durationMonths())
                 .status(CreditStatus.PENDING)

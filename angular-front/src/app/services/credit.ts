@@ -14,9 +14,8 @@ export class CreditService {
     return this.http.post<CreditRequest>(CREDIT_URL, request);
   }
 
-  // TODO Phase 4: becomes GET /credit-requests/me with the customer taken from the token
-  getByCustomer(customerId: number): Observable<CreditRequest[]> {
-    return this.http.get<CreditRequest[]>(`${CREDIT_URL}/customer/${customerId}`);
+  getMine(): Observable<CreditRequest[]> {
+    return this.http.get<CreditRequest[]>(`${CREDIT_URL}/me`);
   }
 
   getAll(): Observable<CreditRequest[]> {

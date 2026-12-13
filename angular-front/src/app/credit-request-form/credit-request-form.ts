@@ -5,7 +5,6 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { CreditService } from '../services/credit';
 import { CREDIT_LIMITS, CreditRequest } from '../model/credit.model';
-import { CURRENT_CUSTOMER_ID } from '../config';
 
 type Step = 'form' | 'confirm' | 'done';
 
@@ -47,7 +46,7 @@ export class CreditRequestForm {
     const { amount, durationMonths } = this.form.getRawValue();
     this.submitting.set(true);
     this.errorMessage.set(null);
-    this.creditService.submit({ customerId: CURRENT_CUSTOMER_ID, amount: amount!, durationMonths: durationMonths! })
+    this.creditService.submit({ amount: amount!, durationMonths: durationMonths! })
       .subscribe({
         next: request => {
           this.created.set(request);

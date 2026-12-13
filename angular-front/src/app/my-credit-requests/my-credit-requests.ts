@@ -4,7 +4,6 @@ import { RouterLink } from '@angular/router';
 import { CreditService } from '../services/credit';
 import { CreditRequest } from '../model/credit.model';
 import { CreditStatusBadge } from '../shared/credit-status-badge';
-import { CURRENT_CUSTOMER_ID } from '../config';
 
 @Component({
   selector: 'app-my-credit-requests',
@@ -24,7 +23,7 @@ export class MyCreditRequests implements OnInit {
 
   load() {
     this.errorMessage.set(null);
-    this.creditService.getByCustomer(CURRENT_CUSTOMER_ID).subscribe({
+    this.creditService.getMine().subscribe({
       next: requests => this.requests.set(requests),
       error: () => this.errorMessage.set('Could not load your requests, please try again later.'),
     });
