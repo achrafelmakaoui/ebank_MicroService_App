@@ -15,6 +15,7 @@
   --bs-secondary-color: #5b6677;
   --bs-secondary-rgb: 91, 102, 119;
   --bs-border-color: #e1e6ed;
+  --bs-code-color: inherit;
   --bs-border-radius: 0.5rem;
   --bs-border-radius-sm: 0.4rem;
 
@@ -31,6 +32,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  min-height: 2.25rem;
   margin-bottom: 1.5rem;
 }
 

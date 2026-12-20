@@ -1,24 +1,55 @@
-<div class="p-3">
-  <form class="input-group mb-3" (ngSubmit)="askAgentStream()">
-    <input [(ngModel)]="query" name="query" type="text" class="form-control"
-           [placeholder]="auth.hasRole('CONSEILLER') ? 'Ask about customers or accounts...' : 'Ask about your accounts...'" autocomplete="off">
-    <button type="submit" class="btn btn-primary" [disabled]="loadService.isLoading()">
-      <i class="bi bi-send"></i>
-    </button>
-  </form>
+<div class="chat">
+  <div class="page-header">
+    <h1>Assistant</h1>
+    @if (messages().length > 0) {
+      <button class="btn btn-outline-secondary btn-sm" (click)="newConversation()" [disabled]="loadService.isLoading()">
+        <i class="bi bi-plus-lg me-1"></i>New conversation
+      </button>
+    }
+  </div>
 
-  @if (response$ | async; as botResponse) {
-    <div class="card">
-      <div class="card-body bot-answer">
-        <markdown [data]="botResponse"></markdown>
-      </div>
+  <div class="card conversation">
+    <div #list class="messages" role="log" [attr.aria-busy]="loadService.isLoading()" (scroll)="onScroll(list)">
+      @for (message of messages(); track $index) {
+        @if (message.from === 'user') {
+          <div class="message user">{{ message.text }}</div>
+        } @else {
+          <div class="message bot">
+            @if (message.text) {
+              <markdown [data]="message.text" (ready)="scrollToEnd()"></markdown>
+            }
+            @if (message.failed) {
+              <div class="text-danger" [class.mt-2]="message.text">
+                <i class="bi bi-exclamation-circle me-1"></i>The assistant could not answer. Please try again.
+              </div>
+            } @else if (!message.text) {
+              <span class="text-secondary">
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Thinking...
+              </span>
+            }
+          </div>
+        }
+      } @empty {
+        <div class="welcome">
+          <h2>How can I help?</h2>
+          <p class="text-secondary">
+            {{ isAdvisor ? 'Ask about customers and their accounts.' : 'Ask about your accounts or your profile.' }}
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-2">
+            @for (suggestion of suggestions; track suggestion) {
+              <button class="btn btn-outline-primary btn-sm" (click)="send(suggestion)">{{ suggestion }}</button>
+            }
+          </div>
+        </div>
+      }
     </div>
-  }
 
-  @if (loadService.isLoading()) {
-    <div class="d-flex align-items-center gap-2 text-secondary mt-2">
-      <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-      <small>Assistant is typing...</small>
-    </div>
-  }
+    <form class="composer" (ngSubmit)="send()">
+      <input [(ngModel)]="query" name="query" type="text" class="form-control" aria-label="Your message"
+             placeholder="Write a message..." autocomplete="off">
+      <button type="submit" class="btn btn-primary" aria-label="Send" [disabled]="loadService.isLoading() || !query().trim()">
+        <i class="bi bi-send"></i>
+      </button>
+    </form>
+  </div>
 </div>

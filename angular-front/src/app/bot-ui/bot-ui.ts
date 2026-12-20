@@ -1,59 +1,97 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpDownloadProgressEvent, HttpEventType, HttpParams, HttpResponse } from '@angular/common/http';
-import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { catchError, filter, map, Observable, of } from 'rxjs';
-import { LoadingService } from '../services/loading';
-import { AuthService } from '../auth/auth';
+import { filter, map } from 'rxjs';
 import { MarkdownComponent } from 'ngx-markdown';
+import { AuthService } from '../auth/auth';
+import { GATEWAY_URL } from '../config';
+import { LoadingService } from '../services/loading';
 
-const BOT_URL = 'http://localhost:9999/EBANK-BOT';
+interface ChatMessage {
+  from: 'user' | 'bot';
+  text: string;
+  failed?: boolean;
+}
 
 @Component({
-  imports: [FormsModule, AsyncPipe, MarkdownComponent],
+  imports: [FormsModule, MarkdownComponent],
   selector: 'app-bot-ui',
   styleUrl: './bot-ui.css',
   templateUrl: './bot-ui.html',
 })
 export class BotUi {
   private http = inject(HttpClient);
-  public loadService = inject(LoadingService);
-  protected auth = inject(AuthService);
+  private destroyRef = inject(DestroyRef);
+  protected loadService = inject(LoadingService);
+  protected isAdvisor = inject(AuthService).hasRole('CONSEILLER');
 
-  query = '';
-  response$?: Observable<string>;
-  // one id per page visit so the bot remembers the conversation
+  protected suggestions = this.isAdvisor
+    ? ['List all customers', 'Show the accounts of customer 2', 'Which account has the highest balance?']
+    : ['What is my total balance?', 'List my accounts', 'Which email is on my profile?'];
+
+  protected query = signal('');
+  protected messages = signal<ChatMessage[]>([]);
+  // one id per conversation, so the bot remembers what was said before
   private conversationId = crypto.randomUUID();
 
-  private params(query: string) {
-    return new HttpParams().set('query', query).set('conversationId', this.conversationId);
+  private list = viewChild<ElementRef<HTMLElement>>('list');
+  // false while the user is reading older messages
+  private followAnswer = true;
+
+  constructor() {
+    afterRenderEffect(() => {
+      this.messages();
+      this.scrollToEnd();
+    });
   }
 
-  askAgent() {
-    const query = this.query.trim();
-    if (!query) return;
-    this.response$ = this.http
-      .get(`${BOT_URL}/chat`, { params: this.params(query), responseType: 'text' })
-      .pipe(catchError(err => of(`Error: ${err.message}`)));
-  }
+  protected send(text = this.query()) {
+    const query = text.trim();
+    if (!query || this.loadService.isLoading()) return;
+    this.query.set('');
+    this.followAnswer = true;
+    this.messages.update(list => [...list, { from: 'user', text: query }, { from: 'bot', text: '' }]);
 
-
-  askAgentStream() {
-    const query = this.query.trim();
-    if (!query) return;
-    this.response$ = this.http
-      .get(`${BOT_URL}/chatStream`, {
-        params: this.params(query),
+    this.http
+      .get(`${GATEWAY_URL}/EBANK-BOT/chatStream`, {
+        params: new HttpParams().set('query', query).set('conversationId', this.conversationId),
         responseType: 'text',
         observe: 'events',
         reportProgress: true,
       })
       .pipe(
         filter(e => e.type === HttpEventType.DownloadProgress || e.type === HttpEventType.Response),
+        // both hold the whole answer received so far, not only the new part
         map(e => e.type === HttpEventType.DownloadProgress
           ? (e as HttpDownloadProgressEvent).partialText ?? ''
           : (e as HttpResponse<string>).body ?? ''),
-        catchError(err => of(`Error: ${err.message}`)),
-      );
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: answer => this.updateAnswer({ text: answer }),
+        error: () => this.updateAnswer({ failed: true }),
+        complete: () => {
+          if (!this.messages().at(-1)?.text) this.updateAnswer({ failed: true });
+        },
+      });
+  }
+
+  protected newConversation() {
+    this.conversationId = crypto.randomUUID();
+    this.messages.set([]);
+  }
+
+  protected onScroll(list: HTMLElement) {
+    this.followAnswer = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+  }
+
+  protected scrollToEnd() {
+    const list = this.list()?.nativeElement;
+    if (list && this.followAnswer) list.scrollTop = list.scrollHeight;
+  }
+
+  private updateAnswer(change: Partial<ChatMessage>) {
+    this.messages.update(list => [...list.slice(0, -1), { ...list[list.length - 1], ...change }]);
   }
 }

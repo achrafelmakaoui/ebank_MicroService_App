@@ -1,28 +1,94 @@
+/* fills the screen below the navbar (4rem) and inside the page padding (3rem): only the messages scroll */
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 7rem);
+  min-height: 22rem;
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.conversation {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 85%;
+  padding: 0.65rem 0.95rem;
+  border-radius: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.message.user {
+  align-self: flex-end;
+  background: var(--bs-primary);
+  color: #fff;
+  border-bottom-right-radius: 0.25rem;
+}
+
+.message.bot {
+  align-self: flex-start;
+  background: #f1f4f8;
+  border-bottom-left-radius: 0.25rem;
+}
+
+.welcome {
+  margin: auto;
+  text-align: center;
+}
+
+.welcome h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.composer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--bs-border-color);
+}
+
 /* markdown output lives inside <markdown>, so reach it with ::ng-deep */
-.bot-answer ::ng-deep p:last-child,
-.bot-answer ::ng-deep ul:last-child,
-.bot-answer ::ng-deep ol:last-child {
+.message ::ng-deep markdown {
+  display: block;
+  overflow-x: auto;
+}
+
+.message ::ng-deep markdown > :last-child {
   margin-bottom: 0;
 }
 
-.bot-answer ::ng-deep table {
-  width: 100%;
+.message ::ng-deep table {
   margin: 0.5rem 0;
-  border-collapse: collapse;
+  font-size: 0.9rem;
+  overflow-wrap: normal;
 }
 
-.bot-answer ::ng-deep th,
-.bot-answer ::ng-deep td {
-  border: 1px solid #dee2e6;
-  padding: 0.4rem 0.6rem;
+.message ::ng-deep th,
+.message ::ng-deep td {
+  padding: 0.4rem 0.75rem 0.4rem 0;
+  border-bottom: 1px solid var(--app-border-strong);
+  white-space: nowrap;
 }
 
-.bot-answer ::ng-deep th {
-  background: #f8f9fa;
+.message ::ng-deep th {
+  font-weight: 600;
 }
 
-.bot-answer ::ng-deep pre {
-  background: #f8f9fa;
+.message ::ng-deep pre {
   padding: 0.75rem;
   border-radius: 0.5rem;
+  background: var(--app-surface);
 }
