@@ -1,39 +1,64 @@
-<div class="p-3">
-  @if (loadService.isLoading()) {
-    <div class="spinner-border text-primary" role="status">
-      <span class="visually-hidden">Loading...</span>
+<div class="page-header">
+  <h1>{{ isAdvisor ? 'Customer accounts' : 'My accounts' }}</h1>
+  <button class="btn btn-outline-secondary btn-sm" (click)="load()" title="Refresh" aria-label="Refresh">
+    <i class="bi bi-arrow-clockwise"></i>
+  </button>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger">{{ errorMessage() }}</div>
+}
+
+@if (accounts(); as list) {
+  @if (list.length === 0) {
+    <div class="card card-body text-center text-secondary">
+      {{ isAdvisor ? 'There is no account yet.' : 'You have no account yet.' }}
+    </div>
+  } @else if (isAdvisor) {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Account</th>
+            <th>Customer</th>
+            <th>Type</th>
+            <th>Opened</th>
+            <th class="text-end">Balance (MAD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (account of list; track account.id) {
+            <tr>
+              <td class="account-id">{{ account.id }}</td>
+              <td>#{{ account.customerId }}</td>
+              <td class="text-nowrap"><i class="bi {{ type(account).icon }} text-secondary me-2"></i>{{ type(account).label }}</td>
+              <td class="text-nowrap">{{ account.createdAt | date:'dd/MM/yyyy' }}</td>
+              <td class="text-end fw-medium">{{ account.balance | number:'1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="card card-body mb-4">
+      <div class="text-secondary">Total balance</div>
+      <div class="total">{{ total() | number:'1.2-2' }} <span class="currency">MAD</span></div>
+    </div>
+
+    <div class="row g-3">
+      @for (account of list; track account.id) {
+        <div class="col-sm-6 col-lg-4">
+          <div class="card card-body h-100">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi {{ type(account).icon }} text-primary fs-5"></i>
+              <span class="fw-medium">{{ type(account).label }}</span>
+              <span class="ms-auto text-secondary small" [title]="account.id">•••• {{ account.id.slice(-4) }}</span>
+            </div>
+            <div class="balance">{{ account.balance | number:'1.2-2' }} <span class="currency">MAD</span></div>
+            <div class="text-secondary small">Opened {{ account.createdAt | date:'dd/MM/yyyy' }}</div>
+          </div>
+        </div>
+      }
     </div>
   }
-  @if (accounts$ | async; as state) {
-    @if (state.status == RequestStatus.ERROR) {
-      <div class="text-danger">
-        {{state.errorMessage}}
-      </div>
-    } @else if (state.status == RequestStatus.SUCCESS){
-      <div class="table-responsive">
-        <table class="table table-striped table-hover table-bordered align-middle">
-          <thead class="table-dark">
-          <tr>
-            <th>ID</th>
-            <th class="text-end">Balance</th>
-            <th>Date</th>
-            <th>Type</th>
-            <th>Customer ID</th>
-          </tr>
-          </thead>
-          <tbody>
-            @for (acc of state.accounts; track acc.id) {
-              <tr>
-                <td>{{ acc.id }}</td>
-                <td class="text-end">{{ acc.balance }}</td>
-                <td>{{ acc.createdAt | date }}</td>
-                <td>{{ acc.type }}</td>
-                <td>{{ acc.customerId }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-  }
-</div>
+}

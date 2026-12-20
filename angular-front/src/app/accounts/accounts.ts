@@ -1,32 +1,41 @@
-import { Component, inject } from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {AsyncPipe, DatePipe} from '@angular/common';
-import {Account, AccountListState, RequestStatus} from '../model/accounts.model';
-import {catchError, map, Observable, of} from 'rxjs';
-import {LoadingService} from '../services/loading';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { AuthService } from '../auth/auth';
+import { Account } from '../model/accounts.model';
+import { AccountService } from '../services/account';
+
+const TYPES: Record<string, { label: string; icon: string }> = {
+  'CURRENT-ACCOUNT': { label: 'Current account', icon: 'bi-wallet2' },
+  'SAVING-ACCOUNT': { label: 'Savings account', icon: 'bi-piggy-bank' },
+};
 
 @Component({
   selector: 'app-accounts',
-  imports: [
-    AsyncPipe,
-    DatePipe
-  ],
+  imports: [DatePipe, DecimalPipe],
   templateUrl: './accounts.html',
   styleUrl: './accounts.css',
 })
+export class Accounts implements OnInit {
+  private accountService = inject(AccountService);
 
-export class Accounts {
-  private http =inject(HttpClient);
+  protected isAdvisor = inject(AuthService).hasRole('CONSEILLER');
+  protected accounts = signal<Account[] | null>(null);
+  protected errorMessage = signal<string | null>(null);
+  protected total = computed(() => (this.accounts() ?? []).reduce((sum, account) => sum + account.balance, 0));
 
-  public loadService = inject(LoadingService);
+  ngOnInit() {
+    this.load();
+  }
 
-  accounts$ : Observable<AccountListState> = this.http.get<Account[]>('http://localhost:9999/EBANK-SERVICE/accounts').pipe(
-    map(resp => {
-      return {accounts: resp, status: RequestStatus.SUCCESS};
-    }),
-    catchError((err, caught)=> {
-      return of({status: RequestStatus.ERROR, errorMessage: err.message});
-    })
-  );
-  protected readonly RequestStatus = RequestStatus;
+  load() {
+    this.errorMessage.set(null);
+    this.accountService.getAll().subscribe({
+      next: accounts => this.accounts.set(accounts),
+      error: () => this.errorMessage.set('Could not load the accounts, please try again later.'),
+    });
+  }
+
+  protected type(account: Account) {
+    return TYPES[account.type] ?? { label: account.type, icon: 'bi-wallet2' };
+  }
 }
