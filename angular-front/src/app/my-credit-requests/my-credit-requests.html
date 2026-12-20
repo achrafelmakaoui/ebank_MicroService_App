@@ -26,40 +26,40 @@
       <a class="btn btn-primary btn-sm" routerLink="/credit/new">Request a credit</a>
     </div>
   } @else {
-    <div class="table-responsive">
-      <table class="table table-hover align-middle">
-        <thead class="table-light">
-          <tr>
-            <th>Reference</th>
-            <th class="text-end">Amount (MAD)</th>
-            <th>Duration</th>
-            <th>Submitted</th>
-            <th>Channel</th>
-            <th>Status</th>
-            <th>Decision</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (r of list; track r.reference) {
-            <tr>
-              <td class="reference">{{ r.reference }}</td>
-              <td class="text-end">{{ r.amount | number:'1.2-2' }}</td>
-              <td>{{ r.durationMonths }} months</td>
-              <td>{{ r.submittedAt | date:'dd/MM/yyyy HH:mm' }}</td>
-              <td><i class="bi {{ r.channel === 'DISCORD' ? 'bi-discord' : 'bi-globe' }} me-1"></i>{{ r.channel === 'DISCORD' ? 'Discord' : 'Web' }}</td>
-              <td><app-credit-status-badge [status]="r.status" /></td>
-              <td>
-                @if (r.decidedAt) {
-                  <div>{{ r.decisionReason }}</div>
-                  <small class="text-secondary">{{ r.decidedAt | date:'dd/MM/yyyy HH:mm' }}</small>
-                } @else {
-                  <span class="text-secondary">—</span>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
+    <div class="requests">
+      @for (r of list; track r.reference) {
+        <article class="card request">
+          <div class="request-main">
+            <div>
+              <div class="amount">{{ r.amount | number:'1.2-2' }} <span class="currency">MAD</span></div>
+              <div class="text-secondary">over {{ r.durationMonths }} months</div>
+            </div>
+            <dl class="details">
+              <div>
+                <dt>Reference</dt>
+                <dd class="reference">{{ r.reference }}</dd>
+              </div>
+              <div>
+                <dt>Submitted</dt>
+                <dd>{{ r.submittedAt | date:'dd/MM/yyyy HH:mm' }}</dd>
+              </div>
+              <div>
+                <dt>Sent from</dt>
+                <dd><i class="bi {{ r.channel === 'DISCORD' ? 'bi-discord' : 'bi-globe' }} me-1"></i>{{ r.channel === 'DISCORD' ? 'Discord' : 'Web' }}</dd>
+              </div>
+            </dl>
+            <app-credit-status-badge class="status" [status]="r.status" />
+          </div>
+          <div class="answer">
+            @if (r.decidedAt) {
+              <span><span class="text-secondary">Advisor's answer:</span> {{ r.decisionReason }}</span>
+              <span class="text-secondary small text-nowrap">{{ r.decidedAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            } @else {
+              <span class="text-secondary">An advisor will review this request. You will get a notification.</span>
+            }
+          </div>
+        </article>
+      }
     </div>
   }
 }

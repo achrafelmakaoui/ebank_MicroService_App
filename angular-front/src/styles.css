@@ -83,6 +83,13 @@
   white-space: nowrap;
 }
 
+/* "MAD" after a large amount */
+.currency {
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+}
+
 /* buttons */
 .btn {
   --bs-btn-font-weight: 500;

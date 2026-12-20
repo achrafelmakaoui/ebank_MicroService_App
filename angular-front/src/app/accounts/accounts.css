@@ -14,12 +14,6 @@
   font-size: 1.35rem;
 }
 
-.currency {
-  font-size: 0.6em;
-  font-weight: 500;
-  color: var(--bs-secondary-color);
-}
-
 .account-id {
   font-family: monospace;
   font-size: 0.9rem;
