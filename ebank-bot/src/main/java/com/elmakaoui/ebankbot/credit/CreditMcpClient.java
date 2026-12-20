@@ -16,9 +16,9 @@ import java.util.Map;
 public class CreditMcpClient {
     private static final Logger log = LoggerFactory.getLogger(CreditMcpClient.class);
 
-    public enum Outcome { SUBMITTED, NOT_LINKED, INVALID, UNAVAILABLE }
+    public enum Outcome { VALID, SUBMITTED, NOT_LINKED, INVALID, UNAVAILABLE }
 
-    public record SubmitResult(Outcome outcome, String reference, String message) {
+    public record Result(Outcome outcome, String reference, String message) {
     }
 
     private final List<McpSyncClient> mcpClients;
@@ -29,23 +29,30 @@ public class CreditMcpClient {
         this.jsonMapper = jsonMapper;
     }
 
-    // discordUserId must come from the Discord event, never from the text of a message
-    public SubmitResult submit(String discordUserId, double amount, int durationMonths) {
+    public Result check(CreditDraft draft) {
+        return call("checkCreditRequest", draft);
+    }
+
+    public Result submit(CreditDraft draft) {
+        return call("submitCreditRequest", draft);
+    }
+
+    private Result call(String tool, CreditDraft draft) {
         try {
-            CallToolResult result = creditClient().callTool(CallToolRequest.builder("submitCreditRequest")
+            CallToolResult result = creditClient().callTool(CallToolRequest.builder(tool)
                     .arguments(Map.of(
-                            "discordUserId", discordUserId,
-                            "amount", amount,
-                            "durationMonths", durationMonths))
+                            "discordUserId", draft.discordUserId(),
+                            "amount", draft.amount(),
+                            "durationMonths", draft.durationMonths()))
                     .build());
             String text = ((TextContent) result.content().getFirst()).text();
             if (Boolean.TRUE.equals(result.isError())) {
-                throw new IllegalStateException("submitCreditRequest failed: " + text);
+                throw new IllegalStateException(tool + " failed: " + text);
             }
-            return jsonMapper.readValue(text, SubmitResult.class);
+            return jsonMapper.readValue(text, Result.class);
         } catch (RuntimeException e) {
-            log.error("Could not submit the credit request of Discord user {}", discordUserId, e);
-            return new SubmitResult(Outcome.UNAVAILABLE, null, null);
+            log.error("{} failed for Discord user {}", tool, draft.discordUserId(), e);
+            return new Result(Outcome.UNAVAILABLE, null, null);
         }
     }
 

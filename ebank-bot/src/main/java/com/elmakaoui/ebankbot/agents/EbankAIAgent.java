@@ -1,10 +1,12 @@
 package com.elmakaoui.ebankbot.agents;
 
+import com.elmakaoui.ebankbot.credit.CreditRequestTool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.stereotype.Service;
@@ -17,13 +19,26 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Service
 public class EbankAIAgent {
     private static final Logger log = LoggerFactory.getLogger(EbankAIAgent.class);
+    private static final String SYSTEM = "Vous un assistant qui se charge de répondre aux question de l'utilisation a propos des clients et des comptes bancaires, en fonction du context fourni . Si aucun contexte n'est fourni, répond avec JE NE SAIS PAS";
+    private static final String DISCORD_SYSTEM = SYSTEM + """
+
+
+            Vous aidez aussi le client à préparer une demande de crédit.
+            - Demandez le montant (en MAD) puis la durée (en mois). N'inventez jamais une valeur manquante.
+            - Quand le client a donné les deux, appelez prepareCreditRequest. Appelez-le de nouveau s'il change une valeur.
+            - Vous ne pouvez pas déposer la demande : seul le bouton Confirmer du récapitulatif le fait.
+              Ne dites jamais qu'elle est déposée tant que sa référence n'apparaît pas dans la conversation.
+            - Si l'outil refuse, expliquez la raison au client en français.
+            """;
     private final ChatClient chatClient;
+    private final ChatMemory chatMemory;
 
     public EbankAIAgent(ChatClient.Builder chatClient ,
                         ChatMemory chatMemory,
                         ToolCallbackProvider toolCallbackProvider) {
+        this.chatMemory = chatMemory;
         this.chatClient = chatClient
-                .defaultSystem("Vous un assistant qui se charge de répondre aux question de l'utilisation a propos des clients et des comptes bancaires, en fonction du context fourni . Si aucun contexte n'est fourni, répond avec JE NE SAIS PAS")
+                .defaultSystem(SYSTEM)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                 .defaultTools(toolCallbackProvider)
                 .build();
@@ -34,6 +49,20 @@ public class EbankAIAgent {
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .call()
                 .content();
+    }
+
+    public String chatOnDiscord(String query, String conversationId, CreditRequestTool creditTool) {
+        return chatClient.prompt(new Prompt(query))
+                .system(DISCORD_SYSTEM)
+                .tools(creditTool)
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
+                .call()
+                .content();
+    }
+
+    // lets the model know what happened outside of the chat, when the customer clicked on a button
+    public void remember(String conversationId, String event) {
+        chatMemory.add(conversationId, new AssistantMessage(event));
     }
 
     public Flux<String> chatStream(Prompt prompt, String conversationId) {

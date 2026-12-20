@@ -20,8 +20,8 @@ Angular (4200) ──► Gateway (9999) ──► customer-service (8056)
 | `gateway-service` | 9999 | Spring Cloud Gateway: one entry point, routes by service name |
 | `customer-service` | 8056 | Customers (H2 database) + MCP tools |
 | `ebank-service` | 8057 | Bank accounts (H2 database) + MCP tools. Calls customer-service with OpenFeign and a Resilience4j circuit breaker |
-| `ebank-bot` | 8058 | AI agent (Spring AI + Gemini) with chat memory. Uses the MCP tools of customer-service and ebank-service, and calls the credit-service one itself: the AI model cannot submit a request. Also available as a Discord bot: `!link CODE` links a Discord account to a bank customer |
-| `credit-service` | 8059 | Credit requests (H2 database): submit, advisor decision, dashboard. Publishes credit events to Kafka. MCP tool `submitCreditRequest` for the bot (role `CHATBOT`). Needs a Keycloak token: customers only reach their own requests, advisors review them |
+| `ebank-bot` | 8058 | AI agent (Spring AI + Gemini) with chat memory. Uses the MCP tools of customer-service and ebank-service, and calls the credit-service one itself: the AI model cannot submit a request. Also available as a Discord bot: `!link CODE` links a Discord account to a bank customer, then credit requests are made in a private message |
+| `credit-service` | 8059 | Credit requests (H2 database): submit, advisor decision, dashboard. Publishes credit events to Kafka. MCP tools `checkCreditRequest` and `submitCreditRequest` for the bot (role `CHATBOT`). Needs a Keycloak token: customers only reach their own requests, advisors review them |
 | `notification-service` | 8060 | Consumes credit decision events from Kafka and stores the customer notifications (H2). Ignores duplicate events (by `eventId`). Needs a Keycloak token: customers only reach their own notifications |
 | `angular-front` | 4200 | Web UI: accounts list and AI assistant chat |
 
@@ -123,6 +123,12 @@ Keycloak must be running: the app sends you to its login page first. Customers (
 1. Log in to Angular as a customer, open **Credit > Discord** and click **Get a code**.
 2. Send `!link CODE` to the bot in a private message. The code works once and expires after 10 minutes.
 3. The Angular page shows the linked account. **Unlink** removes the link.
+
+### Request a credit from Discord
+
+1. Link the account first, then write to the bot in a private message, for example `Je veux un crédit de 50000 MAD sur 24 mois`. It asks for what is missing.
+2. The bot shows a summary with two buttons. Nothing is saved until the customer clicks **Confirmer**; the buttons work for 10 minutes.
+3. The bot answers with the reference, and the request appears in **My requests** in Angular.
 
 ## Main endpoints (through the gateway)
 

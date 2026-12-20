@@ -31,7 +31,7 @@ class CreditMcpClientTests {
     void callsTheToolOfCreditService() {
         answer("{\"outcome\":\"SUBMITTED\",\"reference\":\"CR-1\",\"message\":null}", false);
 
-        var result = client.submit("42", 50000, 24);
+        var result = client.submit(new CreditDraft("42", 50000, 24));
 
         assertThat(result.outcome()).isEqualTo(Outcome.SUBMITTED);
         assertThat(result.reference()).isEqualTo("CR-1");
@@ -44,10 +44,10 @@ class CreditMcpClientTests {
     @Test
     void anyFailureIsReportedAsUnavailable() {
         answer("boom", true);
-        assertThat(client.submit("42", 50000, 24).outcome()).isEqualTo(Outcome.UNAVAILABLE);
+        assertThat(client.submit(new CreditDraft("42", 50000, 24)).outcome()).isEqualTo(Outcome.UNAVAILABLE);
 
         when(credit.callTool(any())).thenThrow(new RuntimeException("connection refused"));
-        assertThat(client.submit("42", 50000, 24).outcome()).isEqualTo(Outcome.UNAVAILABLE);
+        assertThat(client.submit(new CreditDraft("42", 50000, 24)).outcome()).isEqualTo(Outcome.UNAVAILABLE);
     }
 
     private void answer(String text, boolean error) {

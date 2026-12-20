@@ -74,6 +74,14 @@ class CreditMcpToolsTests {
     }
 
     @Test
+    void checkAppliesTheSameRulesAndSavesNothing() {
+        assertThat(tools.checkCreditRequest("111", 50000.0, 24).outcome()).isEqualTo(Outcome.VALID);
+        assertThat(tools.checkCreditRequest("999", 50000.0, 24).outcome()).isEqualTo(Outcome.NOT_LINKED);
+        assertThat(tools.checkCreditRequest("111", 10.0, 24).outcome()).isEqualTo(Outcome.INVALID);
+        assertThat(requests.count()).isZero();
+    }
+
+    @Test
     void onlyTheBotReachesTheMcpServer() throws Exception {
         mvc.perform(initialize()).andExpect(status().isUnauthorized());
         mvc.perform(initialize().with(user("CLIENT"))).andExpect(status().isForbidden());
