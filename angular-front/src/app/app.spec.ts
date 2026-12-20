@@ -1,23 +1,32 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { App } from './app';
+import { AuthService } from './auth/auth';
+import { NotificationService } from './services/notification';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  async function menu(role: string): Promise<string[]> {
+    TestBed.configureTestingModule({
       imports: [App],
-    }).compileComponents();
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { hasRole: (r: string) => r === role, displayName: signal('Achraf') } },
+        { provide: NotificationService, useValue: { unreadCount: signal(2), refreshUnreadCount: () => {} } },
+      ],
+    });
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('.user-name')?.textContent).toBe('Achraf');
+    return [...page.querySelectorAll('.nav-link')].map(link => link.getAttribute('href')!);
+  }
+
+  it('shows a client their credit requests and notifications', async () => {
+    expect(await menu('CLIENT')).toEqual(['/accounts', '/credit', '/bot', '/notifications']);
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, angular-front');
+  it('shows an advisor the advisor pages', async () => {
+    expect(await menu('CONSEILLER')).toEqual(['/accounts', '/advisor', '/bot']);
   });
 });

@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpDownloadProgressEvent, HttpEventType, HttpParams, HttpResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { filter, map } from 'rxjs';
-import { MarkdownComponent } from 'ngx-markdown';
+import { MarkdownComponent, provideMarkdown } from 'ngx-markdown';
 import { AuthService } from '../auth/auth';
 import { GATEWAY_URL } from '../config';
 import { LoadingService } from '../services/loading';
@@ -16,6 +16,7 @@ interface ChatMessage {
 
 @Component({
   imports: [FormsModule, MarkdownComponent],
+  providers: [provideMarkdown()],
   selector: 'app-bot-ui',
   styleUrl: './bot-ui.css',
   templateUrl: './bot-ui.html',

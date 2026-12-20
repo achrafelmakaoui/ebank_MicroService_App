@@ -5,7 +5,6 @@ import { loadingInterceptorInterceptor } from './interceptors/loading-intercepto
 import { authInterceptor } from './auth/auth-interceptor';
 import { AuthService } from './auth/auth';
 import { routes } from './app.routes';
-import { provideMarkdown } from 'ngx-markdown';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,6 +12,5 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(AuthService).init()),
     provideRouter(routes),
     provideHttpClient(withInterceptors([loadingInterceptorInterceptor, authInterceptor])),
-    provideMarkdown(),
   ],
 };

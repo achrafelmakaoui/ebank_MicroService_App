@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
 import { timer } from 'rxjs';
@@ -14,7 +14,6 @@ const UNREAD_POLL_MS = 15000;
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('angular-front');
   protected readonly notificationService = inject(NotificationService);
   protected readonly auth = inject(AuthService);
 

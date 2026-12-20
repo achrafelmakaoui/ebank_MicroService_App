@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpEventType, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideMarkdown } from 'ngx-markdown';
 import { AuthService } from '../auth/auth';
 import { BotUi } from './bot-ui';
 
@@ -16,7 +15,6 @@ describe('BotUi', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideMarkdown(),
         { provide: AuthService, useValue: { hasRole: (role: string) => role === 'CLIENT' } },
       ],
     });
