@@ -48,5 +48,6 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: admin
       EBANK_BOT_CLIENT_SECRET: ${EBANK_BOT_CLIENT_SECRET:-ebank-bot-dev-secret}
+      EBANK_SERVICE_CLIENT_SECRET: ${EBANK_SERVICE_CLIENT_SECRET:-ebank-service-dev-secret}
     volumes:
       - ./keycloak/ebank-realm.json:/opt/keycloak/data/import/ebank-realm.json:ro

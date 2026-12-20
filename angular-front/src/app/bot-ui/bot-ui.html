@@ -1,7 +1,7 @@
 <div class="p-3">
   <form class="input-group mb-3" (ngSubmit)="askAgentStream()">
     <input [(ngModel)]="query" name="query" type="text" class="form-control"
-           placeholder="Ask about customers or accounts..." autocomplete="off">
+           [placeholder]="auth.hasRole('CONSEILLER') ? 'Ask about customers or accounts...' : 'Ask about your accounts...'" autocomplete="off">
     <button type="submit" class="btn btn-primary" [disabled]="loadService.isLoading()">
       <i class="bi bi-send"></i>
     </button>

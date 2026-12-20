@@ -103,6 +103,12 @@ class CreditMcpToolsTests {
     }
 
     @Test
+    void findsTheCustomerBehindADiscordAccount() {
+        assertThat(tools.findLinkedCustomer("111").customerId()).isEqualTo(1L);
+        assertThat(tools.findLinkedCustomer("999").linked()).isFalse();
+    }
+
+    @Test
     void listsNothingForAnUnlinkedAccountAndAtMostTen() {
         assertThat(tools.listMyCreditRequests("999").linked()).isFalse();
         for (int i = 0; i < 12; i++) {

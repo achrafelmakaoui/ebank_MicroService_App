@@ -9,11 +9,11 @@ import java.util.Optional;
 // author's requests and prepare a summary: the request itself is submitted by CreditConversation,
 // when the customer clicks on "Confirmer".
 public class CreditRequestTool {
-    private static final String NOT_LINKED = "Refused: this Discord account is not linked. The customer must get a "
+    public static final String NOT_LINKED = "Refused: this Discord account is not linked. The customer must get a "
             + "code in the E-Bank web app (Credit > Discord) and send it here with !link CODE";
-    private static final String PRIVATE_ONLY =
+    public static final String PRIVATE_ONLY =
             "Refused: ask the customer to write in a private message to the bot";
-    private static final String UNAVAILABLE =
+    public static final String UNAVAILABLE =
             "The credit service is unavailable, ask the customer to try again later";
 
     private final CreditMcpClient creditMcpClient;

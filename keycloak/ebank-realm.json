@@ -21,6 +21,10 @@
       {
         "name": "CHATBOT",
         "description": "Service account of ebank-bot, not a person"
+      },
+      {
+        "name": "SERVICE",
+        "description": "Service account of a microservice calling another one"
       }
     ]
   },
@@ -71,6 +75,18 @@
       "publicClient": false,
       "protocol": "openid-connect",
       "secret": "${EBANK_BOT_CLIENT_SECRET:ebank-bot-dev-secret}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "ebank-service",
+      "name": "Ebank accounts service",
+      "enabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "secret": "${EBANK_SERVICE_CLIENT_SECRET:ebank-service-dev-secret}",
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "implicitFlowEnabled": false,
@@ -152,6 +168,15 @@
       "realmRoles": [
         "default-roles-ebank",
         "CHATBOT"
+      ]
+    },
+    {
+      "username": "service-account-ebank-service",
+      "enabled": true,
+      "serviceAccountClientId": "ebank-service",
+      "realmRoles": [
+        "default-roles-ebank",
+        "SERVICE"
       ]
     }
   ],

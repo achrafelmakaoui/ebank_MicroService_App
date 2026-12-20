@@ -1,6 +1,7 @@
 package com.elmakaoui.ebankbot.credit;
 
 import com.elmakaoui.ebankbot.credit.CreditMcpClient.Outcome;
+import com.elmakaoui.ebankbot.mcp.McpToolCaller;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.spec.McpSchema.CallToolRequest;
 import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
@@ -19,11 +20,12 @@ import static org.mockito.Mockito.*;
 class CreditMcpClientTests {
     private final McpSyncClient customer = mock(McpSyncClient.class);
     private final McpSyncClient credit = mock(McpSyncClient.class);
-    private final CreditMcpClient client = new CreditMcpClient(List.of(customer, credit), JsonMapper.shared());
+    private final CreditMcpClient client = new CreditMcpClient(
+            new McpToolCaller(List.of(customer, credit), JsonMapper.shared()));
 
     @BeforeEach
     void servers() {
-        when(customer.getServerInfo()).thenReturn(Implementation.builder("mcp-server", "1").build());
+        when(customer.getServerInfo()).thenReturn(Implementation.builder("customer-service", "1").build());
         when(credit.getServerInfo()).thenReturn(Implementation.builder("credit-service", "1").build());
     }
 

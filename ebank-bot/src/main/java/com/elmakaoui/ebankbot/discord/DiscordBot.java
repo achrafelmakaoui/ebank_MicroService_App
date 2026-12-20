@@ -4,6 +4,7 @@ import com.elmakaoui.ebankbot.agents.EbankAIAgent;
 import com.elmakaoui.ebankbot.credit.CreditConversation;
 import com.elmakaoui.ebankbot.credit.CreditDraft;
 import com.elmakaoui.ebankbot.credit.CreditRequestTool;
+import com.elmakaoui.ebankbot.customer.MyBankToolsFactory;
 import com.zgamelogic.discord.annotations.DiscordController;
 import com.zgamelogic.discord.annotations.DiscordMapping;
 import net.dv8tion.jda.api.components.actionrow.ActionRow;
@@ -15,6 +16,7 @@ import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
 import net.dv8tion.jda.api.utils.SplitUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.prompt.Prompt;
 
 import java.util.Map;
 import java.util.Optional;
@@ -34,15 +36,18 @@ public class DiscordBot {
     private final EbankAIAgent ebankAiAgent;
     private final LinkCommand linkCommand;
     private final CreditConversation creditConversation;
+    private final MyBankToolsFactory myBankTools;
     // JDA delivers all events on one thread: slow work there would make other users' clicks time out
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     // the messages of one user are answered one at a time
     private final Map<String, Lock> userLocks = new ConcurrentHashMap<>();
 
-    public DiscordBot(EbankAIAgent ebankAiAgent, LinkCommand linkCommand, CreditConversation creditConversation) {
+    public DiscordBot(EbankAIAgent ebankAiAgent, LinkCommand linkCommand, CreditConversation creditConversation,
+                      MyBankToolsFactory myBankTools) {
         this.ebankAiAgent = ebankAiAgent;
         this.linkCommand = linkCommand;
         this.creditConversation = creditConversation;
+        this.myBankTools = myBankTools;
     }
 
     @DiscordMapping
@@ -67,10 +72,14 @@ public class DiscordBot {
     private void askAgent(MessageReceivedEvent event, String query, String userId) {
         MessageChannel channel = event.getChannel();
         channel.sendTyping().queue();
-        CreditRequestTool creditTool = creditConversation.toolFor(userId, !event.isFromGuild());
+        boolean privateChat = !event.isFromGuild();
+        // a separate memory, so private answers are not repeated in a server channel
+        String conversationId = privateChat ? conversationId(userId) : conversationId(userId) + ":" + channel.getId();
+        CreditRequestTool creditTool = creditConversation.toolFor(userId, privateChat);
         String answer;
         try {
-            answer = ebankAiAgent.chatOnDiscord(query, conversationId(userId), creditTool);
+            answer = ebankAiAgent.chat(new Prompt(query), conversationId,
+                    ebankAiAgent.discordUser(myBankTools.forDiscordUser(userId, privateChat), creditTool));
         } catch (RuntimeException e) {
             log.error("The AI model did not answer Discord user {}", userId, e);
             send(channel, "Désolé, je ne peux pas répondre pour le moment. Réessayez plus tard.");

@@ -4,6 +4,7 @@ import { AsyncPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { catchError, filter, map, Observable, of } from 'rxjs';
 import { LoadingService } from '../services/loading';
+import { AuthService } from '../auth/auth';
 import { MarkdownComponent } from 'ngx-markdown';
 
 const BOT_URL = 'http://localhost:9999/EBANK-BOT';
@@ -17,6 +18,7 @@ const BOT_URL = 'http://localhost:9999/EBANK-BOT';
 export class BotUi {
   private http = inject(HttpClient);
   public loadService = inject(LoadingService);
+  protected auth = inject(AuthService);
 
   query = '';
   response$?: Observable<string>;

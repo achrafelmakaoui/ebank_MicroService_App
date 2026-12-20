@@ -1,5 +1,6 @@
 package com.elmakaoui.creditservice.mcp;
 
+import com.elmakaoui.creditservice.dto.LinkedCustomerDTO;
 import com.elmakaoui.creditservice.dto.MyCreditRequestsDTO;
 import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
 import com.elmakaoui.creditservice.dto.SubmitFromDiscordResultDTO;
@@ -57,6 +58,14 @@ public class CreditMcpTools {
         }
         CreditRequest request = creditRequestService.submit(customerId.orElseThrow(), dto, CreditChannel.DISCORD);
         return new SubmitFromDiscordResultDTO(Outcome.SUBMITTED, request.getReference(), null);
+    }
+
+    @McpTool(name = "findLinkedCustomer", description = "Find the bank customer linked to a Discord account")
+    public LinkedCustomerDTO findLinkedCustomer(
+            @McpToolParam(description = "Id of the Discord user") String discordUserId) {
+        return discordLinkService.findCustomerId(discordUserId)
+                .map(customerId -> new LinkedCustomerDTO(true, customerId))
+                .orElseGet(() -> new LinkedCustomerDTO(false, null));
     }
 
     @McpTool(name = "listMyCreditRequests",

@@ -18,8 +18,8 @@ Angular (4200) ──► Gateway (9999) ──► customer-service (8056)
 |---|---|---|
 | `discovery-service` | 8761 | Eureka server: every service registers here |
 | `gateway-service` | 9999 | Spring Cloud Gateway: one entry point, routes by service name |
-| `customer-service` | 8056 | Customers (H2 database) + MCP tools |
-| `ebank-service` | 8057 | Bank accounts (H2 database) + MCP tools. Calls customer-service with OpenFeign and a Resilience4j circuit breaker |
+| `customer-service` | 8056 | Customers (H2 database) + MCP tools. Needs a Keycloak token: clients only reach their own profile |
+| `ebank-service` | 8057 | Bank accounts (H2 database) + MCP tools. Calls customer-service with OpenFeign and a Resilience4j circuit breaker. Needs a Keycloak token: clients only reach their own accounts |
 | `ebank-bot` | 8058 | AI agent (Spring AI + Gemini) with chat memory. Uses the MCP tools of customer-service and ebank-service, and calls the credit-service one itself: the AI model cannot submit a request. Also available as a Discord bot: `!link CODE` links a Discord account to a bank customer, then credit requests are made in a private message |
 | `credit-service` | 8059 | Credit requests (H2 database): submit, advisor decision, dashboard. Publishes credit events to Kafka. MCP tools `checkCreditRequest`, `submitCreditRequest` and `listMyCreditRequests` for the bot (role `CHATBOT`). Needs a Keycloak token: customers only reach their own requests, advisors review them |
 | `notification-service` | 8060 | Consumes credit decision events from Kafka and stores the customer notifications (H2). Ignores duplicate events (by `eventId`). Needs a Keycloak token: customers only reach their own notifications |
@@ -77,7 +77,8 @@ Keycloak imports the `ebank` realm from [keycloak/ebank-realm.json](keycloak/eba
 
 - Roles: `CLIENT` (bank customer) and `CONSEILLER` (bank advisor)
 - Client `ebank-angular`: public client, authorization code flow with PKCE, redirects only to `http://localhost:4200`
-- `ebank-bot` logs in with its own service account (role `CHATBOT`). Its demo secret can be replaced with the `EBANK_BOT_CLIENT_SECRET` environment variable, set for both Docker and the bot
+- `ebank-bot` logs in with its own service account (role `CHATBOT`), the only one accepted by the MCP servers. Its demo secret can be replaced with the `EBANK_BOT_CLIENT_SECRET` environment variable, set for both Docker and the bot
+- `ebank-service` calls customer-service with its own service account (role `SERVICE`), secret in `EBANK_SERVICE_CLIENT_SECRET`
 - Tokens carry the realm roles (`realm_access.roles`) and, for customers, a `customerId` claim linking the user to customer-service
 
 Demo users (password = username, for local demos only):
@@ -134,14 +135,28 @@ Keycloak must be running: the app sends you to its login page first. Customers (
 
 Ask the bot in a private message, for example `Où en sont mes demandes ?`. It calls the MCP tool `listMyCreditRequests` and answers with the status and the advisor's reason. The bot passes the Discord id of the author itself, so a customer only sees their own requests.
 
+## Who can do what
+
+| | Client (`CLIENT`) | Advisor (`CONSEILLER`) |
+|---|---|---|
+| Accounts and profile | Their own | All, and can create |
+| Credit requests | Submit, and see their own | See all, decide, dashboard |
+| Notifications | Their own | None |
+| Assistant (web) | Answers about their own accounts only | Answers about every customer and account |
+| Discord bot | Same as the web assistant, plus credit requests, once the account is linked | Not used |
+
+The rules are applied by each service, not only by Angular. The AI model never chooses the customer: the bot takes it from the Keycloak token or from the linked Discord account.
+
 ## Main endpoints (through the gateway)
+
+All of them need an `Authorization: Bearer <token>` header.
 
 | Method | URL | Description |
 |---|---|---|
-| GET | `http://localhost:9999/CUSTOMER-SERVICE/customers` | All customers |
-| GET | `http://localhost:9999/CUSTOMER-SERVICE/customers/{id}` | One customer |
-| GET | `http://localhost:9999/EBANK-SERVICE/accounts` | All accounts |
-| GET | `http://localhost:9999/EBANK-SERVICE/accounts/{id}` | One account, with its customer |
+| GET | `http://localhost:9999/CUSTOMER-SERVICE/customers` | All customers (advisor) |
+| GET | `http://localhost:9999/CUSTOMER-SERVICE/customers/{id}` | One customer (advisor, or the client's own) |
+| GET | `http://localhost:9999/EBANK-SERVICE/accounts` | All accounts (advisor), or the client's own |
+| GET | `http://localhost:9999/EBANK-SERVICE/accounts/{id}` | One account, with its customer (advisor, or the client's own) |
 | GET | `http://localhost:9999/EBANK-BOT/chat?query=...&conversationId=...` | Ask the AI assistant (full answer) |
 | GET | `http://localhost:9999/EBANK-BOT/chatStream?query=...&conversationId=...` | Ask the AI assistant (streamed answer) |
 
