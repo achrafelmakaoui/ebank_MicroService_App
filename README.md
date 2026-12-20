@@ -9,7 +9,7 @@ A small e-banking app built with **Spring Boot microservices**, an **Angular** f
 ```
 Angular (4200) ──► Gateway (9999) ──► customer-service (8056)
                          │        ──► ebank-service    (8057) ──Feign──► customer-service
-                         │        ──► ebank-bot        (8058) ──MCP───► customer + ebank services
+                         │        ──► ebank-bot        (8058) ──MCP───► customer + ebank + credit services
                          ▼
                  Eureka discovery (8761)
 ```
@@ -20,8 +20,8 @@ Angular (4200) ──► Gateway (9999) ──► customer-service (8056)
 | `gateway-service` | 9999 | Spring Cloud Gateway: one entry point, routes by service name |
 | `customer-service` | 8056 | Customers (H2 database) + MCP tools |
 | `ebank-service` | 8057 | Bank accounts (H2 database) + MCP tools. Calls customer-service with OpenFeign and a Resilience4j circuit breaker |
-| `ebank-bot` | 8058 | AI agent (Spring AI + Gemini) with chat memory. Uses the MCP tools of the two services. Also available as a Discord bot: `!link CODE` links a Discord account to a bank customer |
-| `credit-service` | 8059 | Credit requests (H2 database): submit, advisor decision, dashboard. Publishes credit events to Kafka. Needs a Keycloak token: customers only reach their own requests, advisors review them |
+| `ebank-bot` | 8058 | AI agent (Spring AI + Gemini) with chat memory. Uses the MCP tools of customer-service and ebank-service, and calls the credit-service one itself: the AI model cannot submit a request. Also available as a Discord bot: `!link CODE` links a Discord account to a bank customer |
+| `credit-service` | 8059 | Credit requests (H2 database): submit, advisor decision, dashboard. Publishes credit events to Kafka. MCP tool `submitCreditRequest` for the bot (role `CHATBOT`). Needs a Keycloak token: customers only reach their own requests, advisors review them |
 | `notification-service` | 8060 | Consumes credit decision events from Kafka and stores the customer notifications (H2). Ignores duplicate events (by `eventId`). Needs a Keycloak token: customers only reach their own notifications |
 | `angular-front` | 4200 | Web UI: accounts list and AI assistant chat |
 
@@ -102,7 +102,7 @@ cd notification-service; ./mvnw spring-boot:run
 cd ebank-bot;         ./mvnw spring-boot:run
 ```
 
-Run each one in its own terminal. Start Eureka first, and start `ebank-bot` last: it connects to the MCP servers of the other two services when it starts.
+Run each one in its own terminal. Start Eureka first, and start `ebank-bot` last: it connects to Keycloak and to the MCP servers of customer-service, ebank-service and credit-service when it starts.
 
 ### 4. Start the Angular app
 

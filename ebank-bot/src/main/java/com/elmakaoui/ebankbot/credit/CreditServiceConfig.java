@@ -1,5 +1,8 @@
 package com.elmakaoui.ebankbot.credit;
 
+import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
+import org.springframework.ai.mcp.McpToolFilter;
+import org.springframework.ai.mcp.customizer.McpClientCustomizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +22,8 @@ import java.time.Duration;
 
 @Configuration
 public class CreditServiceConfig {
+    static final String MCP_SERVER_NAME = "credit-service";
+    private static final String MCP_CONNECTION = "credit";
     private static final String REGISTRATION_ID = "ebank-bot";
 
     @Bean
@@ -50,12 +55,34 @@ public class CreditServiceConfig {
                 .baseUrl(url)
                 .requestFactory(requestFactory)
                 .requestInterceptor((request, body, execution) -> {
-                    OAuth2AuthorizedClient client = botTokenManager.authorize(
-                            OAuth2AuthorizeRequest.withClientRegistrationId(REGISTRATION_ID)
-                                    .principal(REGISTRATION_ID).build());
-                    request.getHeaders().setBearerAuth(client.getAccessToken().getTokenValue());
+                    request.getHeaders().setBearerAuth(botToken(botTokenManager));
                     return execution.execute(request, body);
                 })
                 .build();
+    }
+
+    // only the "credit" connection gets the token, the other MCP servers must not see it
+    @Bean
+    public McpClientCustomizer<HttpClientStreamableHttpTransport.Builder> creditMcpTokenCustomizer(
+            OAuth2AuthorizedClientManager botTokenManager) {
+        return (connectionName, transport) -> {
+            if (MCP_CONNECTION.equals(connectionName)) {
+                transport.httpRequestCustomizer((request, method, endpoint, body, context) ->
+                        request.setHeader("Authorization", "Bearer " + botToken(botTokenManager)));
+            }
+        };
+    }
+
+    // the AI model must not submit a credit request by itself: only CreditMcpClient calls credit-service
+    @Bean
+    public McpToolFilter hideCreditToolsFromTheModel() {
+        return (connection, tool) -> !MCP_SERVER_NAME.equals(connection.initializeResult().serverInfo().name());
+    }
+
+    private static String botToken(OAuth2AuthorizedClientManager botTokenManager) {
+        OAuth2AuthorizedClient client = botTokenManager.authorize(
+                OAuth2AuthorizeRequest.withClientRegistrationId(REGISTRATION_ID)
+                        .principal(REGISTRATION_ID).build());
+        return client.getAccessToken().getTokenValue();
     }
 }

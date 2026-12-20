@@ -17,6 +17,7 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -71,6 +72,11 @@ public class DiscordLinkService {
         return linkRepository.findByCustomerId(customerId)
                 .map(link -> new DiscordLinkStatusDTO(true, link.getDiscordUsername(), link.getLinkedAt()))
                 .orElseGet(() -> new DiscordLinkStatusDTO(false, null, null));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Long> findCustomerId(String discordUserId) {
+        return linkRepository.findByDiscordUserId(discordUserId).map(DiscordLink::getCustomerId);
     }
 
     public void unlink(Long customerId) {
