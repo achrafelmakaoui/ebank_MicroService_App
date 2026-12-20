@@ -1,3 +1,170 @@
-/* You can add global styles to this file, and also import other style files */
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.min.css";
+
+/* Shared look of the app: grey page, white surfaces, one blue. Other colours are only used for statuses. */
+:root {
+  --bs-primary: #1f5fd1;
+  --bs-primary-rgb: 31, 95, 209;
+  --bs-link-color: #1f5fd1;
+  --bs-link-color-rgb: 31, 95, 209;
+  --bs-link-hover-color: #184ca8;
+  --bs-link-hover-color-rgb: 24, 76, 168;
+  --bs-body-bg: #f5f7fa;
+  --bs-body-color: #1c2533;
+  --bs-body-color-rgb: 28, 37, 51;
+  --bs-secondary-color: #5b6677;
+  --bs-secondary-rgb: 91, 102, 119;
+  --bs-border-color: #e1e6ed;
+  --bs-border-radius: 0.5rem;
+  --bs-border-radius-sm: 0.4rem;
+
+  --app-surface: #fff;
+  --app-primary-soft: #eaf1fd;
+  --app-primary-dark: #184ca8;
+  --app-border-strong: #cbd3de;
+}
+
+/* page title on the left, actions on the right */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* buttons */
+.btn {
+  --bs-btn-font-weight: 500;
+}
+
+.btn-sm {
+  --bs-btn-padding-y: 0.35rem;
+  --bs-btn-padding-x: 0.75rem;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--bs-primary);
+  --bs-btn-border-color: var(--bs-primary);
+  --bs-btn-hover-bg: var(--app-primary-dark);
+  --bs-btn-hover-border-color: var(--app-primary-dark);
+  --bs-btn-active-bg: var(--app-primary-dark);
+  --bs-btn-active-border-color: var(--app-primary-dark);
+  --bs-btn-disabled-bg: var(--bs-primary);
+  --bs-btn-disabled-border-color: var(--bs-primary);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--bs-primary);
+  --bs-btn-bg: var(--app-surface);
+  --bs-btn-border-color: var(--app-border-strong);
+  --bs-btn-hover-color: var(--bs-primary);
+  --bs-btn-hover-bg: var(--app-primary-soft);
+  --bs-btn-hover-border-color: var(--bs-primary);
+  --bs-btn-active-bg: var(--bs-primary);
+  --bs-btn-active-border-color: var(--bs-primary);
+  --bs-btn-disabled-color: var(--bs-secondary-color);
+  --bs-btn-disabled-border-color: var(--app-border-strong);
+  --bs-btn-focus-shadow-rgb: var(--bs-primary-rgb);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-bg: var(--app-surface);
+  --bs-btn-border-color: var(--app-border-strong);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-hover-bg: #eef1f5;
+  --bs-btn-hover-border-color: var(--app-border-strong);
+  --bs-btn-active-color: var(--bs-body-color);
+  --bs-btn-active-bg: #e1e6ed;
+  --bs-btn-active-border-color: var(--app-border-strong);
+}
+
+/* surfaces */
+.card {
+  --bs-card-bg: var(--app-surface);
+  --bs-card-border-color: var(--bs-border-color);
+  --bs-card-border-radius: 0.75rem;
+  --bs-card-inner-border-radius: 0.7rem;
+  --bs-card-spacer-x: 1.25rem;
+  --bs-card-spacer-y: 1.25rem;
+}
+
+.list-group {
+  --bs-list-group-bg: var(--app-surface);
+  --bs-list-group-border-radius: 0.75rem;
+}
+
+.modal {
+  --bs-modal-bg: var(--app-surface);
+}
+
+/* tables */
+.table-responsive {
+  background: var(--app-surface);
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.75rem;
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--bs-body-color);
+  --bs-table-hover-bg: #f7f9fc;
+  --bs-table-hover-color: var(--bs-body-color);
+  margin-bottom: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.8rem 1rem;
+}
+
+.table-responsive .table > tbody > tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table > thead.table-light {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--bs-secondary-color);
+  --bs-table-border-color: var(--bs-border-color);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.table > thead.table-light th {
+  font-weight: 500;
+}
+
+/* filters */
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--app-primary-soft);
+  --bs-nav-pills-link-active-color: var(--bs-primary);
+  --bs-nav-link-color: var(--bs-secondary-color);
+  --bs-nav-link-hover-color: var(--bs-primary);
+  --bs-nav-link-font-weight: 500;
+}
+
+/* forms */
+.form-label {
+  font-weight: 500;
+}
+
+.form-control {
+  background-color: var(--app-surface);
+  border-color: var(--app-border-strong);
+}
+
+.form-control:focus {
+  background-color: var(--app-surface);
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.18);
+}

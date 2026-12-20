@@ -2,9 +2,9 @@ import { Component, computed, input } from '@angular/core';
 import { CreditStatus } from '../model/credit.model';
 
 const LABELS: Record<CreditStatus, { text: string; css: string; icon: string }> = {
-  PENDING: { text: 'Pending', css: 'text-bg-warning', icon: 'bi-hourglass-split' },
-  ACCEPTED: { text: 'Accepted', css: 'text-bg-success', icon: 'bi-check-circle' },
-  REJECTED: { text: 'Rejected', css: 'text-bg-danger', icon: 'bi-x-circle' },
+  PENDING: { text: 'Pending', css: 'text-warning-emphasis bg-warning-subtle', icon: 'bi-hourglass-split' },
+  ACCEPTED: { text: 'Accepted', css: 'text-success-emphasis bg-success-subtle', icon: 'bi-check-circle' },
+  REJECTED: { text: 'Rejected', css: 'text-danger-emphasis bg-danger-subtle', icon: 'bi-x-circle' },
 };
 
 // coloured badge for a credit status, reused by the client and advisor pages

@@ -18,6 +18,7 @@ export const routes: Routes = [
   { path: "", pathMatch: "full", redirectTo: () => inject(AuthService).hasRole('CONSEILLER') ? "/advisor/dashboard" : "/accounts" },
   { path: "accounts", component: Accounts },
   { path: "bot", component: BotUi },
+  { path: "credit", redirectTo: "credit/mine", pathMatch: "full" },
   { path: "credit/new", component: CreditRequestForm, canActivate: client },
   { path: "credit/mine", component: MyCreditRequests, canActivate: client },
   { path: "credit/discord", component: DiscordLink, canActivate: client },
