@@ -7,6 +7,7 @@ import {MyCreditRequests} from './my-credit-requests/my-credit-requests';
 import {AdvisorRequests} from './advisor-requests/advisor-requests';
 import {AdvisorDashboard} from './advisor-dashboard/advisor-dashboard';
 import {Notifications} from './notifications/notifications';
+import {DiscordLink} from './discord-link/discord-link';
 import {AuthService} from './auth/auth';
 import {roleGuard} from './auth/role-guard';
 
@@ -19,6 +20,7 @@ export const routes: Routes = [
   { path: "bot", component: BotUi },
   { path: "credit/new", component: CreditRequestForm, canActivate: client },
   { path: "credit/mine", component: MyCreditRequests, canActivate: client },
+  { path: "credit/discord", component: DiscordLink, canActivate: client },
   { path: "advisor", redirectTo: "advisor/dashboard", pathMatch: "full" },
   { path: "advisor/dashboard", component: AdvisorDashboard, canActivate: advisor },
   { path: "advisor/requests", component: AdvisorRequests, canActivate: advisor },

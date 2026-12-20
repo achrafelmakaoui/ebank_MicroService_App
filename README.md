@@ -20,7 +20,7 @@ Angular (4200) ──► Gateway (9999) ──► customer-service (8056)
 | `gateway-service` | 9999 | Spring Cloud Gateway: one entry point, routes by service name |
 | `customer-service` | 8056 | Customers (H2 database) + MCP tools |
 | `ebank-service` | 8057 | Bank accounts (H2 database) + MCP tools. Calls customer-service with OpenFeign and a Resilience4j circuit breaker |
-| `ebank-bot` | 8058 | AI agent (Spring AI + Gemini) with chat memory. Uses the MCP tools of the two services. Also available as a Discord bot |
+| `ebank-bot` | 8058 | AI agent (Spring AI + Gemini) with chat memory. Uses the MCP tools of the two services. Also available as a Discord bot: `!link CODE` links a Discord account to a bank customer |
 | `credit-service` | 8059 | Credit requests (H2 database): submit, advisor decision, dashboard. Publishes credit events to Kafka. Needs a Keycloak token: customers only reach their own requests, advisors review them |
 | `notification-service` | 8060 | Consumes credit decision events from Kafka and stores the customer notifications (H2). Ignores duplicate events (by `eventId`). Needs a Keycloak token: customers only reach their own notifications |
 | `angular-front` | 4200 | Web UI: accounts list and AI assistant chat |
@@ -77,6 +77,7 @@ Keycloak imports the `ebank` realm from [keycloak/ebank-realm.json](keycloak/eba
 
 - Roles: `CLIENT` (bank customer) and `CONSEILLER` (bank advisor)
 - Client `ebank-angular`: public client, authorization code flow with PKCE, redirects only to `http://localhost:4200`
+- `ebank-bot` logs in with its own service account (role `CHATBOT`). Its demo secret can be replaced with the `EBANK_BOT_CLIENT_SECRET` environment variable, set for both Docker and the bot
 - Tokens carry the realm roles (`realm_access.roles`) and, for customers, a `customerId` claim linking the user to customer-service
 
 Demo users (password = username, for local demos only):
@@ -116,6 +117,12 @@ Open http://localhost:4200.
 > The gateway can return 404 for about 30 seconds after startup, until it picks up the services from Eureka.
 
 Keycloak must be running: the app sends you to its login page first. Customers (`CLIENT`) get the credit and notification pages, advisors (`CONSEILLER`) get the advisor pages.
+
+### Link a Discord account
+
+1. Log in to Angular as a customer, open **Credit > Discord** and click **Get a code**.
+2. Send `!link CODE` to the bot in a private message. The code works once and expires after 10 minutes.
+3. The Angular page shows the linked account. **Unlink** removes the link.
 
 ## Main endpoints (through the gateway)
 

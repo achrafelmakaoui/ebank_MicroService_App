@@ -9,16 +9,22 @@ import org.springframework.ai.chat.prompt.Prompt;
 @DiscordController
 public class DiscordBot {
     private final EbankAIAgent ebankAiAgent;
+    private final LinkCommand linkCommand;
 
-    public DiscordBot(EbankAIAgent ebankAiAgent) {
+    public DiscordBot(EbankAIAgent ebankAiAgent, LinkCommand linkCommand) {
         this.ebankAiAgent = ebankAiAgent;
+        this.linkCommand = linkCommand;
     }
+
     @DiscordMapping
     public void perform(MessageReceivedEvent event){
-        System.out.println(event);
         if(!event.getAuthor().isBot()){
             String query=event.getMessage().getContentRaw();
-            String response=ebankAiAgent.chat(new Prompt(query),event.getAuthor().getId());
+            // empty when Discord hides the content of a server message the bot is not mentioned in
+            if(query.isBlank()) return;
+            String userId=event.getAuthor().getId();
+            String response=linkCommand.handle(query,userId,event.getAuthor().getName())
+                    .orElseGet(() -> ebankAiAgent.chat(new Prompt(query),userId));
             event.getChannel().sendMessage(response).queue();
         }
     }

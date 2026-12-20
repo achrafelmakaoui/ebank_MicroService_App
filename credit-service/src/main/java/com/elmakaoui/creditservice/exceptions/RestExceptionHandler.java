@@ -1,5 +1,6 @@
 package com.elmakaoui.creditservice.exceptions;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -28,6 +29,25 @@ public class RestExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Map<String, Object> handleNotFound(CreditRequestNotFoundException ex) {
         return Map.of("status", 404, "error", ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidLinkCodeException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, Object> handleInvalidLinkCode(InvalidLinkCodeException ex) {
+        return Map.of("status", 404, "error", ex.getMessage());
+    }
+
+    @ExceptionHandler(DiscordAlreadyLinkedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> handleAlreadyLinked(DiscordAlreadyLinkedException ex) {
+        return Map.of("status", 409, "error", ex.getMessage());
+    }
+
+    // two requests at the same time: the unique columns refused the second one
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, Object> handleDataConflict(DataIntegrityViolationException ex) {
+        return Map.of("status", 409, "error", "Conflict with existing data, please try again");
     }
 
     @ExceptionHandler({InvalidDecisionException.class, InvalidPeriodException.class})

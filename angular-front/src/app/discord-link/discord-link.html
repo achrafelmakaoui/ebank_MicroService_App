@@ -1,0 +1,54 @@
+<div class="discord-page mx-auto">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h4 class="mb-0"><i class="bi bi-discord me-2"></i>Discord account</h4>
+    <a class="btn btn-outline-secondary btn-sm" routerLink="/credit/mine">
+      <i class="bi bi-arrow-left me-1"></i>My requests
+    </a>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger">{{ errorMessage() }}</div>
+  }
+
+  @if (status(); as s) {
+    <div class="card card-body">
+      @if (s.linked) {
+        <p class="mb-1">
+          <i class="bi bi-check-circle-fill text-success me-2"></i>Linked to <strong>{{ s.discordUsername }}</strong>
+        </p>
+        <p class="text-secondary small">Since {{ s.linkedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+        @if (confirmingUnlink()) {
+          <div class="d-flex align-items-center gap-2">
+            <span>Unlink this account?</span>
+            <button class="btn btn-danger btn-sm" (click)="unlink()">Yes, unlink</button>
+            <button class="btn btn-outline-secondary btn-sm" (click)="confirmingUnlink.set(false)">Cancel</button>
+          </div>
+        } @else {
+          <div>
+            <button class="btn btn-outline-danger btn-sm" (click)="confirmingUnlink.set(true)">Unlink</button>
+          </div>
+        }
+      } @else if (linkCode() && secondsLeft() > 0) {
+        <p class="mb-2">Send this as a <strong>private message</strong> to the Ebank bot on Discord:</p>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <code class="link-command">{{ command() }}</code>
+          <button class="btn btn-outline-primary btn-sm" (click)="copy()">
+            <i class="bi {{ copied() ? 'bi-check-lg' : 'bi-clipboard' }} me-1"></i>{{ copied() ? 'Copied' : 'Copy' }}
+          </button>
+        </div>
+        <p class="text-secondary small mb-0">
+          Valid for {{ timeLeft() }}, one use only. Don't share it: it links a Discord account to your bank account.
+          This page updates by itself.
+        </p>
+      } @else {
+        @if (linkCode()) {
+          <div class="alert alert-warning">This code has expired.</div>
+        }
+        <p>Link your Discord account to request credits from the Ebank bot.</p>
+        <div>
+          <button class="btn btn-primary" (click)="createCode()">{{ linkCode() ? 'Get a new code' : 'Get a code' }}</button>
+        </div>
+      }
+    </div>
+  }
+</div>

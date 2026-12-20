@@ -17,6 +17,10 @@
       {
         "name": "CONSEILLER",
         "description": "Bank advisor: reviews credit requests and sees the dashboard"
+      },
+      {
+        "name": "CHATBOT",
+        "description": "Service account of ebank-bot, not a person"
       }
     ]
   },
@@ -59,6 +63,18 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "ebank-bot",
+      "name": "Ebank Discord bot",
+      "enabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "secret": "${EBANK_BOT_CLIENT_SECRET:ebank-bot-dev-secret}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true
     }
   ],
   "users": [
@@ -127,6 +143,15 @@
       "realmRoles": [
         "default-roles-ebank",
         "CONSEILLER"
+      ]
+    },
+    {
+      "username": "service-account-ebank-bot",
+      "enabled": true,
+      "serviceAccountClientId": "ebank-bot",
+      "realmRoles": [
+        "default-roles-ebank",
+        "CHATBOT"
       ]
     }
   ],

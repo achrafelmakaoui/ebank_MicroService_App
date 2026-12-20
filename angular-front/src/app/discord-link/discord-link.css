@@ -1,0 +1,12 @@
+.discord-page {
+  max-width: 560px;
+}
+
+.link-command {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #f1f5ff;
+  color: #212529;
+  font-size: 1.15rem;
+  letter-spacing: 0.05em;
+}

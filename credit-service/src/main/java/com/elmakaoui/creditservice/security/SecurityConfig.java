@@ -33,6 +33,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/credit-requests/me").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.GET, "/credit-requests/dashboard").hasRole("CONSEILLER")
                         .requestMatchers(HttpMethod.GET, "/credit-requests/{reference}").hasAnyRole("CLIENT", "CONSEILLER")
+                        .requestMatchers("/discord-links/me/**").hasRole("CLIENT")
+                        .requestMatchers(HttpMethod.POST, "/discord-links").hasRole("CHATBOT")
                         .anyRequest().hasRole("CONSEILLER"))
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter)))
                 .build();
