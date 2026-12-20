@@ -6,13 +6,9 @@ A small e-banking app built with **Spring Boot microservices**, an **Angular** f
 
 ## Architecture
 
-```
-Angular (4200) ──► Gateway (9999) ──► customer-service (8056)
-                         │        ──► ebank-service    (8057) ──Feign──► customer-service
-                         │        ──► ebank-bot        (8058) ──MCP───► customer + ebank + credit services
-                         ▼
-                 Eureka discovery (8761)
-```
+![Architecture](docs/diagrams/1-overview.png)
+
+Credit requests are submitted from Angular (blue) or from Discord through MCP (purple). Both use the same `credit-service`, which publishes its events to Kafka (orange). [docs/architecture.md](docs/architecture.md) shows each path step by step.
 
 | Service | Port | Role |
 |---|---|---|
