@@ -13,7 +13,6 @@ type Filter = CreditStatus | 'ALL';
   selector: 'app-advisor-requests',
   imports: [DatePipe, DecimalPipe, ReactiveFormsModule, RouterLink, CreditStatusBadge],
   templateUrl: './advisor-requests.html',
-  styleUrl: './advisor-requests.css',
 })
 export class AdvisorRequests implements OnInit {
   private creditService = inject(CreditService);

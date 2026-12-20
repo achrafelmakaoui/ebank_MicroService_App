@@ -1,7 +1,7 @@
 <div class="page-header">
   <h1>Notifications</h1>
   <div class="d-flex gap-2">
-    <button class="btn btn-outline-secondary btn-sm" (click)="load()" title="Refresh">
+    <button class="btn btn-outline-secondary btn-sm" (click)="load()" title="Refresh" aria-label="Refresh">
       <i class="bi bi-arrow-clockwise"></i>
     </button>
     <button class="btn btn-outline-primary btn-sm" (click)="markAllAsRead()" [disabled]="unread() === 0">
@@ -16,8 +16,10 @@
 
 @if (notifications(); as list) {
   @if (list.length === 0) {
-    <div class="card card-body text-center text-secondary">
-      No notification yet. You will be notified here when an advisor decides on one of your credit requests.
+    <div class="card empty-state">
+      <i class="bi bi-bell"></i>
+      <h2>No notification yet</h2>
+      <p>You will be notified here when an advisor decides on one of your credit requests.</p>
     </div>
   } @else {
     <div class="list-group">

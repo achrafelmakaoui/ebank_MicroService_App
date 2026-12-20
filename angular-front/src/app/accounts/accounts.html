@@ -11,8 +11,10 @@
 
 @if (accounts(); as list) {
   @if (list.length === 0) {
-    <div class="card card-body text-center text-secondary">
-      {{ isAdvisor ? 'There is no account yet.' : 'You have no account yet.' }}
+    <div class="card empty-state">
+      <i class="bi bi-wallet2"></i>
+      <h2>No account yet</h2>
+      <p>{{ isAdvisor ? 'Customer accounts will appear here.' : 'Your accounts will appear here.' }}</p>
     </div>
   } @else if (isAdvisor) {
     <div class="table-responsive">

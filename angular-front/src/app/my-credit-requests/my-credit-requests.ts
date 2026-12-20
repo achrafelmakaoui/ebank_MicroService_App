@@ -9,7 +9,6 @@ import { CreditStatusBadge } from '../shared/credit-status-badge';
   selector: 'app-my-credit-requests',
   imports: [DatePipe, DecimalPipe, RouterLink, CreditStatusBadge],
   templateUrl: './my-credit-requests.html',
-  styleUrl: './my-credit-requests.css',
 })
 export class MyCreditRequests implements OnInit {
   private creditService = inject(CreditService);

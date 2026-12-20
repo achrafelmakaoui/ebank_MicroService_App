@@ -43,6 +43,46 @@
   letter-spacing: -0.01em;
 }
 
+/* forms and other short pages */
+.narrow-page {
+  max-width: 35rem;
+  margin: 0 auto;
+}
+
+/* shown instead of an empty list */
+.empty-state {
+  align-items: center;
+  padding: 3rem 1.25rem;
+  text-align: center;
+}
+
+.empty-state > .bi {
+  font-size: 1.75rem;
+  color: var(--bs-primary);
+}
+
+.empty-state h2 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.empty-state p {
+  max-width: 36rem;
+  color: var(--bs-secondary-color);
+}
+
+.empty-state p:last-child {
+  margin-bottom: 0;
+}
+
+/* reference of a credit request */
+.reference {
+  font-family: monospace;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* buttons */
 .btn {
   --bs-btn-font-weight: 500;

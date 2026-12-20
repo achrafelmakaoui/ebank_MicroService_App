@@ -1,10 +1,10 @@
 <div class="page-header">
   <h1>Credit requests to review</h1>
   <div class="d-flex gap-2">
-    <button class="btn btn-outline-secondary btn-sm" (click)="load()" title="Refresh">
+    <button class="btn btn-outline-secondary btn-sm" (click)="load()" title="Refresh" aria-label="Refresh">
       <i class="bi bi-arrow-clockwise"></i>
     </button>
-    <a class="btn btn-primary btn-sm" routerLink="/advisor/dashboard">
+    <a class="btn btn-outline-secondary btn-sm" routerLink="/advisor/dashboard">
       <i class="bi bi-speedometer2 me-1"></i>Dashboard
     </a>
   </div>
@@ -23,7 +23,7 @@
 @if (successMessage()) {
   <div class="alert alert-success alert-dismissible">
     {{ successMessage() }}
-    <button type="button" class="btn-close" (click)="successMessage.set(null)"></button>
+    <button type="button" class="btn-close" aria-label="Close" (click)="successMessage.set(null)"></button>
   </div>
 }
 @if (errorMessage()) {
@@ -32,7 +32,11 @@
 
 @if (requests()) {
   @if (filtered().length === 0) {
-    <div class="card card-body text-center text-secondary">No request here.</div>
+    <div class="card empty-state">
+      <i class="bi bi-inbox"></i>
+      <h2>{{ filter() === 'PENDING' ? 'Nothing to review' : 'No request here' }}</h2>
+      <p>{{ filter() === 'PENDING' ? 'New credit requests will appear here.' : 'No request has this status.' }}</p>
+    </div>
   } @else {
     <div class="table-responsive">
       <table class="table table-hover align-middle">
@@ -53,7 +57,7 @@
             <tr>
               <td class="reference">{{ r.reference }}</td>
               <td>#{{ r.customerId }}</td>
-              <td class="text-end">{{ r.amount | number:'1.0-2' }}</td>
+              <td class="text-end">{{ r.amount | number:'1.2-2' }}</td>
               <td>{{ r.durationMonths }} months</td>
               <td>{{ r.submittedAt | date:'dd/MM/yyyy HH:mm' }}</td>
               <td><i class="bi {{ r.channel === 'DISCORD' ? 'bi-discord' : 'bi-globe' }} me-1"></i>{{ r.channel === 'DISCORD' ? 'Discord' : 'Web' }}</td>
@@ -89,12 +93,12 @@
           <h5 class="modal-title">
             {{ d.status === 'ACCEPTED' ? 'Accept' : 'Reject' }} <span class="reference">{{ d.request.reference }}</span>
           </h5>
-          <button type="button" class="btn-close" (click)="close()"></button>
+          <button type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
         </div>
         <div class="modal-body">
           <p class="text-secondary mb-3">
             Customer #{{ d.request.customerId }} ·
-            {{ d.request.amount | number:'1.0-2' }} MAD over {{ d.request.durationMonths }} months
+            {{ d.request.amount | number:'1.2-2' }} MAD over {{ d.request.durationMonths }} months
           </p>
           <label class="form-label" for="reason">Reason (sent to the customer)</label>
           <textarea id="reason" class="form-control" rows="3" maxlength="500" [formControl]="reason"
