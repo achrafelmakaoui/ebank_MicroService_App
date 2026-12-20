@@ -42,6 +42,17 @@ class CreditMcpClientTests {
     }
 
     @Test
+    void readsTheRequestsOfTheCustomer() {
+        answer("{\"linked\":true,\"total\":1,\"latest\":[{\"reference\":\"CR-1\",\"status\":\"PENDING\"}]}", false);
+        assertThat(client.myRequests("42")).get().satisfies(mine -> {
+            assertThat(mine.linked()).isTrue();
+            assertThat(mine.latest().getFirst()).containsEntry("reference", "CR-1");
+        });
+        answer("boom", true);
+        assertThat(client.myRequests("42")).isEmpty();
+    }
+
+    @Test
     void anyFailureIsReportedAsUnavailable() {
         answer("boom", true);
         assertThat(client.submit(new CreditDraft("42", 50000, 24)).outcome()).isEqualTo(Outcome.UNAVAILABLE);

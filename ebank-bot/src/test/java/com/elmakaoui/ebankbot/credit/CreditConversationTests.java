@@ -1,5 +1,6 @@
 package com.elmakaoui.ebankbot.credit;
 
+import com.elmakaoui.ebankbot.credit.CreditMcpClient.MyRequests;
 import com.elmakaoui.ebankbot.credit.CreditMcpClient.Outcome;
 import com.elmakaoui.ebankbot.credit.CreditMcpClient.Result;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -79,6 +82,22 @@ class CreditConversationTests {
             assertThat(tool.prepareCreditRequest(50000.0, 24)).isNotBlank();
             assertThat(tool.draft()).isEmpty();
         }
+    }
+
+    @Test
+    void listsTheRequestsOfTheAuthorInPrivateOnly() {
+        MyRequests mine = new MyRequests(true, 0, List.of());
+        when(client.myRequests("42")).thenReturn(Optional.of(mine));
+        assertThat(conversation.toolFor("42", true).listMyCreditRequests()).isEqualTo(mine);
+
+        clearInvocations(client);
+        assertThat(conversation.toolFor("42", false).listMyCreditRequests()).asString().contains("private message");
+        verifyNoInteractions(client);
+
+        when(client.myRequests("42")).thenReturn(Optional.of(new MyRequests(false, 0, List.of())));
+        assertThat(conversation.toolFor("42", true).listMyCreditRequests()).asString().contains("!link");
+        when(client.myRequests("42")).thenReturn(Optional.empty());
+        assertThat(conversation.toolFor("42", true).listMyCreditRequests()).asString().contains("unavailable");
     }
 
     @Test

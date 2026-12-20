@@ -1,5 +1,6 @@
 package com.elmakaoui.creditservice.mcp;
 
+import com.elmakaoui.creditservice.dto.MyCreditRequestsDTO;
 import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
 import com.elmakaoui.creditservice.dto.SubmitFromDiscordResultDTO;
 import com.elmakaoui.creditservice.dto.SubmitFromDiscordResultDTO.Outcome;
@@ -12,11 +13,14 @@ import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
 public class CreditMcpTools {
+    private static final int MAX_LISTED = 10;
+
     private final CreditRequestService creditRequestService;
     private final DiscordLinkService discordLinkService;
     private final Validator validator;
@@ -53,6 +57,20 @@ public class CreditMcpTools {
         }
         CreditRequest request = creditRequestService.submit(customerId.orElseThrow(), dto, CreditChannel.DISCORD);
         return new SubmitFromDiscordResultDTO(Outcome.SUBMITTED, request.getReference(), null);
+    }
+
+    @McpTool(name = "listMyCreditRequests",
+            description = "List the latest credit requests of the bank customer linked to a Discord account, "
+                    + "newest first, with their status and the advisor's decision")
+    public MyCreditRequestsDTO listMyCreditRequests(
+            @McpToolParam(description = "Id of the Discord user who asks") String discordUserId) {
+        Optional<Long> customerId = discordLinkService.findCustomerId(discordUserId);
+        if (customerId.isEmpty()) {
+            return new MyCreditRequestsDTO(false, 0, List.of());
+        }
+        List<CreditRequest> requests = creditRequestService.getByCustomer(customerId.get());
+        return new MyCreditRequestsDTO(true, requests.size(),
+                requests.stream().limit(MAX_LISTED).map(MyCreditRequestsDTO.Item::of).toList());
     }
 
     private SubmitFromDiscordResultDTO check(Optional<Long> customerId, SubmitCreditRequestDTO dto) {

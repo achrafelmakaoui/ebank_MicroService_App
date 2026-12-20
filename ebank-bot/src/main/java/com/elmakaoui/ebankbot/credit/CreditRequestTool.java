@@ -5,9 +5,17 @@ import org.springframework.ai.tool.annotation.ToolParam;
 
 import java.util.Optional;
 
-// Given to the AI model for one Discord message. It can only prepare a summary:
-// the request is submitted by CreditConversation, when the customer clicks on "Confirmer".
+// Given to the AI model for one Discord message, and tied to its author. The model can list the
+// author's requests and prepare a summary: the request itself is submitted by CreditConversation,
+// when the customer clicks on "Confirmer".
 public class CreditRequestTool {
+    private static final String NOT_LINKED = "Refused: this Discord account is not linked. The customer must get a "
+            + "code in the E-Bank web app (Credit > Discord) and send it here with !link CODE";
+    private static final String PRIVATE_ONLY =
+            "Refused: ask the customer to write in a private message to the bot";
+    private static final String UNAVAILABLE =
+            "The credit service is unavailable, ask the customer to try again later";
+
     private final CreditMcpClient creditMcpClient;
     private final String discordUserId;
     private final boolean privateChat;
@@ -25,7 +33,7 @@ public class CreditRequestTool {
             @ToolParam(description = "Amount in MAD, given by the customer") Double amount,
             @ToolParam(description = "Duration in months, given by the customer") Integer durationMonths) {
         if (!privateChat) {
-            return "Refused: ask the customer to make the request in a private message to the bot";
+            return PRIVATE_ONLY;
         }
         if (amount == null || durationMonths == null) {
             return "Missing value: ask the customer for the amount and the duration";
@@ -37,11 +45,23 @@ public class CreditRequestTool {
                 draft = candidate;
                 yield "Summary ready. NOT submitted: the customer must click on the Confirmer button";
             }
-            case NOT_LINKED -> "Refused: this Discord account is not linked. The customer must get a code in the "
-                    + "E-Bank web app (Credit > Discord) and send it here with !link CODE";
+            case NOT_LINKED -> NOT_LINKED;
             case INVALID -> "Refused, ask for other values: " + result.message();
-            default -> "The credit service is unavailable, ask the customer to try again later";
+            default -> UNAVAILABLE;
         };
+    }
+
+    @Tool(description = "List the credit requests of the customer who is writing, newest first, with their current "
+            + "status (PENDING, ACCEPTED, REJECTED) and the reason of the decision")
+    public Object listMyCreditRequests() {
+        if (!privateChat) {
+            return PRIVATE_ONLY;
+        }
+        Optional<CreditMcpClient.MyRequests> requests = creditMcpClient.myRequests(discordUserId);
+        if (requests.isEmpty()) {
+            return UNAVAILABLE;
+        }
+        return requests.get().linked() ? requests.get() : NOT_LINKED;
     }
 
     public Optional<CreditDraft> draft() {

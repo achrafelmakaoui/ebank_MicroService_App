@@ -28,7 +28,10 @@ public class EbankAIAgent {
             - Quand le client a donné les deux, appelez prepareCreditRequest. Appelez-le de nouveau s'il change une valeur.
             - Vous ne pouvez pas déposer la demande : seul le bouton Confirmer du récapitulatif le fait.
               Ne dites jamais qu'elle est déposée tant que sa référence n'apparaît pas dans la conversation.
-            - Si l'outil refuse, expliquez la raison au client en français.
+            - Si le client demande où en sont ses demandes, appelez listMyCreditRequests à chaque fois : le statut a pu
+              changer depuis le dernier message. Donnez la référence, le montant, le statut (en attente, acceptée,
+              refusée) et le motif de la décision. Vous n'avez accès qu'aux demandes de ce client.
+            - Si un outil refuse, expliquez la raison au client en français.
             """;
     private final ChatClient chatClient;
     private final ChatMemory chatMemory;

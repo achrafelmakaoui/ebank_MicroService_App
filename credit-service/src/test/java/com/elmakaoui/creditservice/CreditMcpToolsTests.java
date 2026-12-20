@@ -1,5 +1,8 @@
 package com.elmakaoui.creditservice;
 
+import com.elmakaoui.creditservice.dto.CreditDecisionDTO;
+import com.elmakaoui.creditservice.dto.MyCreditRequestsDTO;
+import com.elmakaoui.creditservice.dto.SubmitCreditRequestDTO;
 import com.elmakaoui.creditservice.dto.SubmitFromDiscordResultDTO;
 import com.elmakaoui.creditservice.dto.SubmitFromDiscordResultDTO.Outcome;
 import com.elmakaoui.creditservice.entities.CreditRequest;
@@ -11,6 +14,7 @@ import com.elmakaoui.creditservice.mcp.CreditMcpTools;
 import com.elmakaoui.creditservice.repository.CreditRequestRepository;
 import com.elmakaoui.creditservice.repository.DiscordLinkRepository;
 import com.elmakaoui.creditservice.security.KeycloakRolesConverter;
+import com.elmakaoui.creditservice.services.CreditRequestService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CreditMcpToolsTests {
     @Autowired
     private CreditMcpTools tools;
+    @Autowired
+    private CreditRequestService service;
     @Autowired
     private CreditRequestRepository requests;
     @Autowired
@@ -79,6 +85,31 @@ class CreditMcpToolsTests {
         assertThat(tools.checkCreditRequest("999", 50000.0, 24).outcome()).isEqualTo(Outcome.NOT_LINKED);
         assertThat(tools.checkCreditRequest("111", 10.0, 24).outcome()).isEqualTo(Outcome.INVALID);
         assertThat(requests.count()).isZero();
+    }
+
+    @Test
+    void listsOnlyTheRequestsOfTheLinkedCustomer() {
+        String older = tools.submitCreditRequest("111", 50000.0, 24).reference();
+        service.submit(1L, new SubmitCreditRequestDTO(60000.0, 12), CreditChannel.ANGULAR);
+        service.submit(2L, new SubmitCreditRequestDTO(70000.0, 12), CreditChannel.ANGULAR);
+        service.decide(older, new CreditDecisionDTO(CreditStatus.REJECTED, "Revenus insuffisants"));
+
+        MyCreditRequestsDTO mine = tools.listMyCreditRequests("111");
+
+        assertThat(mine.total()).isEqualTo(2);
+        assertThat(mine.latest()).extracting(MyCreditRequestsDTO.Item::amountMad).containsExactly(60000.0, 50000.0);
+        assertThat(mine.latest().get(1).status()).isEqualTo(CreditStatus.REJECTED);
+        assertThat(mine.latest().get(1).decisionReason()).isEqualTo("Revenus insuffisants");
+    }
+
+    @Test
+    void listsNothingForAnUnlinkedAccountAndAtMostTen() {
+        assertThat(tools.listMyCreditRequests("999").linked()).isFalse();
+        for (int i = 0; i < 12; i++) {
+            tools.submitCreditRequest("111", 50000.0, 24);
+        }
+        assertThat(tools.listMyCreditRequests("111").total()).isEqualTo(12);
+        assertThat(tools.listMyCreditRequests("111").latest()).hasSize(10);
     }
 
     @Test
