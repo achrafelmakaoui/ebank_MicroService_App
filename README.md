@@ -35,6 +35,10 @@ Credit requests are submitted from Angular (blue) or from Discord through MCP (p
 
 ![Credit requests](docs/screenshots/credit-requests.jpg)
 
+**Discord**: the client links their account, then the bot shows a summary and gives the reference after the confirmation.
+
+![Credit request from Discord](docs/screenshots/discord.jpg)
+
 **Notifications**, created from the Kafka events.
 
 ![Notifications](docs/screenshots/notifications.jpg)
